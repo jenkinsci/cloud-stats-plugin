@@ -117,6 +117,7 @@ Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Please link t
 
 Thanks to everyone who maintained this plugin before:
 
+- Oliver Gondža ([@olivergondza](https://github.com/olivergondza)), who created the plugin
 - Mark Waite ([@MarkEWaite](https://github.com/MarkEWaite))
 - Pedro ([@pnag90](https://github.com/pnag90))
 
