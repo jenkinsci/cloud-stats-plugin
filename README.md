@@ -112,14 +112,10 @@ Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Please link t
 ## Maintainers
 
 - Srinivas Chippagiri ([@cvas22](https://github.com/cvas22))
-
-### Emeritus maintainers
-
-Thanks to everyone who maintained this plugin before:
-
-- Oliver Gondža ([@olivergondza](https://github.com/olivergondza)), who created the plugin
 - Mark Waite ([@MarkEWaite](https://github.com/MarkEWaite))
 - Pedro ([@pnag90](https://github.com/pnag90))
+
+Thanks to Oliver Gondža ([@olivergondza](https://github.com/olivergondza)), who created the plugin.
 
 ## License
 
