@@ -1,14 +1,37 @@
 # Cloud Statistics Plugin
 
-The plugin collects activities of other plugins and visualizes them as well as
-provides them to other plugins in form of an API.
+[![Jenkins Plugin](https://img.shields.io/jenkins/plugin/v/cloud-stats.svg)](https://plugins.jenkins.io/cloud-stats)
+[![Jenkins Plugin Installs](https://img.shields.io/jenkins/plugin/i/cloud-stats.svg?color=blue)](https://plugins.jenkins.io/cloud-stats)
+[![Jenkins](https://img.shields.io/badge/Jenkins-2.479.1%2B-blue?logo=jenkins&logoColor=white)](https://plugins.jenkins.io/cloud-stats)
+[![Release date](https://img.shields.io/github/release-date/jenkinsci/cloud-stats-plugin.svg)](https://github.com/jenkinsci/cloud-stats-plugin/releases/latest)
 
-Note that a provisioning plugin needs to explicitly integrate against this plugin
-in order to capture its statistics.
+[![Build Status](https://ci.jenkins.io/buildStatus/icon?job=Plugins/cloud-stats-plugin/master)](https://ci.jenkins.io/job/Plugins/job/cloud-stats-plugin/job/master/)
+[![cd](https://github.com/jenkinsci/cloud-stats-plugin/actions/workflows/cd.yaml/badge.svg)](https://github.com/jenkinsci/cloud-stats-plugin/actions/workflows/cd.yaml)
+[![Jenkins Security Scan](https://github.com/jenkinsci/cloud-stats-plugin/actions/workflows/jenkins-security-scan.yml/badge.svg)](https://github.com/jenkinsci/cloud-stats-plugin/actions/workflows/jenkins-security-scan.yml)
 
-The statistics are presented on **Manage Jenkins > Cloud Statistics**.
+[![Open issues](https://img.shields.io/github/issues/jenkinsci/cloud-stats-plugin.svg)](https://github.com/jenkinsci/cloud-stats-plugin/issues)
 
-## Essentials
+Track and report on cloud agent provisioning in Jenkins.
+
+The plugin records what cloud plugins do when they provision agents, from the provisioning request through launch, operation and deletion, and shows it on **Manage Jenkins > Cloud Statistics**. Failures are kept with their exceptions and logs, so it's easy to see which cloud or template keeps failing and why. The same data is available to other plugins through an API and over the Jenkins remote API.
+
+A provisioning plugin has to integrate with this plugin for its activity to be tracked. See [Integrating a cloud plugin](#integrating-a-cloud-plugin) below.
+
+## Installation and downloads
+
+The plugin is used by more than 35,000 Jenkins installations (see the installs badge above for the live count).
+
+- Install it from **Manage Jenkins > Plugins** by searching for "Cloud Statistics".
+- With the plugin installation manager: `jenkins-plugin-cli --plugins cloud-stats`
+- Download the latest `.hpi` directly: [cloud-stats.hpi](https://updates.jenkins.io/latest/cloud-stats.hpi)
+- All released versions: [update center archive](https://updates.jenkins.io/download/plugins/cloud-stats/)
+
+## Requirements
+
+- Jenkins 2.479.1 or newer.
+- A cloud plugin that integrates with cloud-stats, otherwise there's nothing to record.
+
+## How it works
 
 - The plugin tracks the N most recent provisioning activities. One such
 activity covers the whole lifecycle from provisioning to agent deletion.
@@ -26,12 +49,12 @@ etc.
 
 - Each attachment has a state: `ok`, `warn` or `fail`. The worst of all
 attached states is propagated to the phase execution and activity level. (If
-agent fails to launch, and exception will be attached explaining why the
+an agent fails to launch, an exception will be attached explaining why the
 launch phase and thus the whole activity has failed).
 
 ## Remote API
 
-The plugin now exposes the collected provisioning activities through the
+The plugin exposes the collected provisioning activities through the
 standard Jenkins remote API from the Cloud Statistics management page.
 
 The API is available under both of the following URL forms:
@@ -54,7 +77,7 @@ attachments such as provisioning errors and exception stack traces.
 Use `depth=2` to include nested phase executions and their attachments in the
 response.
 
-## Integrating cloud plugin with cloud-stats-plugin
+## Integrating a cloud plugin
 
 In order for cloud-stats plugin to recognize provisioning activity to track,
 plugins are expected to do the following:
@@ -75,5 +98,29 @@ phase on without any explicit notifications from a provisioning plugin.
 
 - Optionally, a plugin can attach any kind of information to any phase.
 cloud-stats is generally able to attach an exception in case of a failed launch or provisioning
-(with the exception mentioned above). Though a plugin may wants to attach logs, outputs,
+(with the exception mentioned above). Though a plugin may want to attach logs, outputs,
 link to external services, etc.
+
+## Reporting issues
+
+Please open a [GitHub issue](https://github.com/jenkinsci/cloud-stats-plugin/issues) with your Jenkins and plugin versions, the cloud plugin you use and what you see on the Cloud Statistics page. Older reports from the Jenkins Jira were imported into GitHub issues. Security issues should be reported as described in the [Jenkins security policy](https://www.jenkins.io/security/reporting/).
+
+## Contributing
+
+Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Please link the issue your change fixes and include a test where you can. The general [Jenkins plugin contribution guide](https://www.jenkins.io/participate/code/) applies as well.
+
+## Maintainers
+
+- Srinivas Chippagiri ([@cvas22](https://github.com/cvas22))
+
+### Emeritus maintainers
+
+Thanks to everyone who maintained this plugin before:
+
+- Oliver Gondža ([@olivergondza](https://github.com/olivergondza)), who created the plugin
+- Mark Waite ([@MarkEWaite](https://github.com/MarkEWaite))
+- Pedro ([@pnag90](https://github.com/pnag90))
+
+## License
+
+[MIT License](LICENSE.txt)
