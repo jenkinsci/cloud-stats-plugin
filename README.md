@@ -101,6 +101,18 @@ cloud-stats is generally able to attach an exception in case of a failed launch 
 (with the exception mentioned above). Though a plugin may want to attach logs, outputs,
 link to external services, etc.
 
+- To keep the full output of preparing and launching an agent, not just the final exception,
+attach a `PhaseExecutionAttachment.LogAttachment` and write to its listener. Only the last 64 KB
+are kept (`-Dorg.jenkinsci.plugins.cloudstats.PhaseExecutionAttachment$LogAttachment.maxChars=...`
+to change it), and the log shows up as a link on the activity's phase.
+
+```java
+LogAttachment log = new LogAttachment("Provisioning log");
+CloudStatistics.get().attach(activity, ProvisioningActivity.Phase.PROVISIONING, log);
+TaskListener listener = log.getListener();
+listener.getLogger().println("Creating instance from snapshot " + snapshotId);
+```
+
 ## Reporting issues
 
 Please open a [GitHub issue](https://github.com/jenkinsci/cloud-stats-plugin/issues) with your Jenkins and plugin versions, the cloud plugin you use and what you see on the Cloud Statistics page. Older reports from the Jenkins Jira were imported into GitHub issues. Security issues should be reported as described in the [Jenkins security policy](https://www.jenkins.io/security/reporting/).
