@@ -198,7 +198,9 @@ public class PhaseExecutionAttachment implements Action, Serializable {
         private static final long serialVersionUID = 1L;
 
         /** Number of trailing characters kept per log. */
-        @SuppressFBWarnings("MS_SHOULD_BE_FINAL") // Adjustable from the script console
+        @SuppressFBWarnings(
+                value = {"MS_SHOULD_BE_FINAL", "PA_PUBLIC_PRIMITIVE_ATTRIBUTE"},
+                justification = "Adjustable from the script console")
         public static int MAX_CHARS = Integer.getInteger(LogAttachment.class.getName() + ".maxChars", 64 * 1024);
 
         private volatile @NonNull String text = "";
