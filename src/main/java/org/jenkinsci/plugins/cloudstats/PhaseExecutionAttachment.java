@@ -207,7 +207,7 @@ public class PhaseExecutionAttachment implements Action, Serializable {
         private volatile @NonNull String text = "";
         private volatile boolean truncated;
 
-        @SuppressFBWarnings(value = "SE_TRANSIENT_FIELD_NOT_RESTORED", justification = "created lazily in getListener()")
+        @SuppressFBWarnings(value = "SE_TRANSIENT_FIELD_NOT_RESTORED", justification = "created lazily")
         private transient TaskListener listener;
 
         public LogAttachment(@NonNull String title) {
