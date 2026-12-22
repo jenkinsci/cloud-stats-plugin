@@ -17,11 +17,9 @@ class LogAttachmentTest {
 
     private static final String NL = System.lineSeparator();
 
-    private final int defaultMax = LogAttachment.MAX_CHARS;
-
     @AfterEach
     void restoreLimit() {
-        LogAttachment.MAX_CHARS = defaultMax;
+        System.clearProperty(LogAttachment.MAX_CHARS_PROPERTY);
     }
 
     @Test
@@ -40,7 +38,7 @@ class LogAttachmentTest {
 
     @Test
     void keepsOnlyTheTail() {
-        LogAttachment.MAX_CHARS = 10;
+        System.setProperty(LogAttachment.MAX_CHARS_PROPERTY, "10");
         LogAttachment log = new LogAttachment("Provisioning log");
         log.append("0123456789");
         assertEquals("0123456789", log.getText());

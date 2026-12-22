@@ -187,8 +187,8 @@ public class PhaseExecutionAttachment implements Action, Serializable {
      * and launching an agent.
      *
      * <p>Attach it with {@link CloudStatistics#attach} and write to {@link #getListener()}. Only
-     * the last {@link #MAX_CHARS} characters are kept so the stored statistics stay small. The text
-     * is saved with the next save of the statistics, which happens on every phase change.
+     * the last 64K characters (see {@link #MAX_CHARS_PROPERTY}) are kept so the stored statistics
+     * stay small. The text is saved with the next save of the statistics, which happens on every phase change.
      *
      * @since TODO
      */
@@ -197,11 +197,12 @@ public class PhaseExecutionAttachment implements Action, Serializable {
 
         private static final long serialVersionUID = 1L;
 
-        /** Number of trailing characters kept per log. */
-        @SuppressFBWarnings(
-                value = {"MS_SHOULD_BE_FINAL", "PA_PUBLIC_PRIMITIVE_ATTRIBUTE"},
-                justification = "Adjustable from the script console")
-        public static int MAX_CHARS = Integer.getInteger(LogAttachment.class.getName() + ".maxChars", 64 * 1024);
+        /** System property holding the number of trailing characters kept per log. */
+        static final String MAX_CHARS_PROPERTY = LogAttachment.class.getName() + ".maxChars";
+
+        static int maxChars() {
+            return Math.max(Integer.getInteger(MAX_CHARS_PROPERTY, 64 * 1024), 0);
+        }
 
         private volatile @NonNull String text = "";
         private volatile boolean truncated;
@@ -227,7 +228,7 @@ public class PhaseExecutionAttachment implements Action, Serializable {
         /** Append text directly, for callers that don't need a {@link TaskListener}. */
         public synchronized void append(@NonNull String chunk) {
             String combined = text + chunk;
-            int max = Math.max(MAX_CHARS, 0);
+            int max = maxChars();
             if (combined.length() > max) {
                 combined = combined.substring(combined.length() - max);
                 truncated = true;
