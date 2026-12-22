@@ -15,6 +15,8 @@ import org.jvnet.hudson.test.Issue;
 @Issue("JENKINS-43788")
 class LogAttachmentTest {
 
+    private static final String NL = System.lineSeparator();
+
     private final int defaultMax = LogAttachment.MAX_CHARS;
 
     @AfterEach
@@ -31,7 +33,7 @@ class LogAttachmentTest {
         out.print("no newline yet");
         out.flush();
 
-        assertEquals("creating instance\nwaiting for SSH ✓\nno newline yet", log.getText());
+        assertEquals("creating instance" + NL + "waiting for SSH ✓" + NL + "no newline yet", log.getText());
         assertEquals("log", log.getUrlName());
         assertEquals(ProvisioningActivity.Status.OK, log.getStatus());
     }
@@ -56,9 +58,9 @@ class LogAttachmentTest {
         XStream2 xs = new XStream2();
         LogAttachment copy = (LogAttachment) xs.fromXML(xs.toXML(log));
 
-        assertEquals("hello\n", copy.getText());
+        assertEquals("hello" + NL, copy.getText());
         assertEquals("Provisioning log", copy.getTitle());
         copy.getListener().getLogger().println("again");
-        assertEquals("hello\nagain\n", copy.getText());
+        assertEquals("hello" + NL + "again" + NL, copy.getText());
     }
 }
