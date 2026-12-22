@@ -485,6 +485,25 @@ class CloudStatisticsTest {
     }
 
     @Test
+    @Issue("JENKINS-43788")
+    void showProvisioningLog() throws Exception {
+        CloudStatistics cs = CloudStatistics.get();
+        ProvisioningActivity pa = ProvisioningListener.get().onStarted(new Id("cloud", "template"));
+        PhaseExecutionAttachment.LogAttachment log = new PhaseExecutionAttachment.LogAttachment("Provisioning log");
+        cs.attach(pa, PROVISIONING, log);
+        log.getListener().getLogger().println("instance i-123 requested");
+
+        PhaseExecution phaseExecution = pa.getPhaseExecution(PROVISIONING);
+        assertSame(log, phaseExecution.getAttachment("log"));
+        String url = cs.getUrl(pa, phaseExecution, log).substring(1);
+        String page = j.createWebClient().goTo(url).asNormalizedText();
+        assertThat(page, containsString("instance i-123 requested"));
+
+        cs.persist();
+        assertThat(cs.getConfigFile().asString(), containsString("instance i-123 requested"));
+    }
+
+    @Test
     @LocalData
     @Issue("JENKINS-41037")
     void migrateToV010() throws Exception {
