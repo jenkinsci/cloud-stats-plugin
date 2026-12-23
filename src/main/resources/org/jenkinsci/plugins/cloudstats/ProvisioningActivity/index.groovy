@@ -92,7 +92,8 @@ def body = {
                 boolean completed = phase == ProvisioningActivity.Phase.COMPLETED
                 long duration = completed ? 0 : activity.getDuration(execution)
                 String icon = "symbol-status-${colors[execution.status]}${duration < 0 ? '-anime' : ''}"
-                div(class: "jenkins-item-list__item cloud-stats-attempt") {
+                // an anchor for the phase's URL, which leads here
+                div(class: "jenkins-item-list__item cloud-stats-attempt", id: phase.name().toLowerCase(Locale.ENGLISH)) {
                     div(class: "jenkins-item-list__item__details") {
                         div(class: "cloud-stats-attempt__icon") {
                             l.icon(src: icon, alt: execution.status.toString())

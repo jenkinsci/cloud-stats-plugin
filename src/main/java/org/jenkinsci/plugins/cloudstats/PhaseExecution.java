@@ -26,14 +26,19 @@ package org.jenkinsci.plugins.cloudstats;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.model.ModelObject;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.DoNotUse;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
+import org.kohsuke.stapler.Ancestor;
+import org.kohsuke.stapler.StaplerRequest2;
+import org.kohsuke.stapler.StaplerResponse2;
 import org.kohsuke.stapler.export.Exported;
 import org.kohsuke.stapler.export.ExportedBean;
 
@@ -109,7 +114,20 @@ public final class PhaseExecution implements ModelObject {
 
     @Override
     public @NonNull String getDisplayName() {
-        return phase.toString();
+        // as the phase is named on its activity's page
+        String name = phase.name().toLowerCase(Locale.ENGLISH);
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /**
+     * The phase has no page of its own: send its URL, a breadcrumb on its attachments' pages, to the phase on its
+     * activity's page.
+     */
+    @Restricted(NoExternalUse.class) // Stapler only
+    public void doIndex(StaplerRequest2 req, StaplerResponse2 rsp) throws IOException {
+        Ancestor activity = req.findAncestor(ProvisioningActivity.class);
+        String url = activity == null ? ".." : activity.getUrl();
+        rsp.sendRedirect2(url + "/#" + phase.name().toLowerCase(Locale.ENGLISH));
     }
 
     /**

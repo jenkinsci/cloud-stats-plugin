@@ -29,6 +29,7 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -455,6 +456,11 @@ class CloudStatisticsTest {
                 wc.getPage(new URL(url, numberedUrl.replaceAll(":1", ":17")))
                         .getWebResponse()
                         .getStatusCode());
+
+        // the phase, a breadcrumb on its attachments' pages, leads to its activity's page
+        wc.getOptions().setThrowExceptionOnFailingStatusCode(true);
+        HtmlPage phasePage = wc.goTo(activityPage + "phase/PROVISIONING/");
+        assertThat(phasePage.getUrl().toString(), endsWith(activityPage + "#provisioning"));
 
         assertEquals(cs.getRetainedActivities(), cs.getNotCompletedActivities());
     }
