@@ -24,12 +24,11 @@
 package org.jenkinsci.plugins.cloudstats;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
-import net.jcip.annotations.ThreadSafe;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import net.jcip.annotations.ThreadSafe;
 
 /**
  * Circular thread-safe Collection.
@@ -53,8 +52,8 @@ import java.util.List;
 public class CyclicThreadSafeCollection<E> implements Collection<E> {
 
     private final @NonNull E[] data;
-    private /* @java.annotation.Nonnegative */ int next = 0;
-    private /* @java.annotation.Nonnegative */ int size = 0;
+    private int next = 0;
+    private int size = 0;
 
     public CyclicThreadSafeCollection(int capacity) {
         if (capacity < 0) {
@@ -111,14 +110,14 @@ public class CyclicThreadSafeCollection<E> implements Collection<E> {
 
     /** Number of contained elements, never more than capacity. */
     @Override
-    public /* @java.annotation.Nonnegative */ int size() {
+    public int size() {
         synchronized (data) {
             return size;
         }
     }
 
     /** Maximal collection capacity. */
-    public /* @java.annotation.Nonnegative */ int capacity() {
+    public int capacity() {
         return data.length;
     }
 

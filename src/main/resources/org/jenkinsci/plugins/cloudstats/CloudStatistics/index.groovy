@@ -35,7 +35,14 @@ def st = namespace("jelly:stapler")
 // Pull vars from binding into script for type safety / code assistance
 CloudStatistics stats = my
 
-l.'settings-subpage'(permission: stats.getRequiredPermission()) {
+def score = { Health.Report report ->
+    l.icon("class": "${report.weather.iconClassName} icon-sm", alt: report.weather.score + "")
+    st.nbsp()
+    text(report)
+}
+
+// wide: the attempts have eight columns
+l.'settings-subpage'(permission: stats.getRequiredPermission(), width: "wide") {
     table(class: "sortable jenkins-table", id: "cloud-stats-overview") {
         thead {
             tr {
@@ -44,50 +51,30 @@ l.'settings-subpage'(permission: stats.getRequiredPermission()) {
             }
         }
         tbody {
-        def index = stats.index
-        def templateHealth = index.healthByTemplate()
-        index.healthByCloud().each { String cloud, Health ch ->
-            tr {
-                td(cloud)
-                td()
-                td {
-                    def score = ch.overall
-                    l.icon("class": "${score.weather.iconClassName} icon-sm", alt: score.weather.score + "")
-                    st.nbsp()
-                    text(score)
+            def index = stats.index
+            def templateHealth = index.healthByTemplate()
+            index.healthByCloud().each { String cloud, Health ch ->
+                tr {
+                    td(cloud)
+                    td()
+                    td { score(ch.overall) }
+                    td { score(ch.current) }
+                    td(ch.numSamples)
                 }
-                td {
-                    def score = ch.current
-                    l.icon("class": "${score.weather.iconClassName} icon-sm", alt: score.weather.score + "")
-                    st.nbsp()
-                    text(score)
-                }
-                td(ch.numSamples)
-            }
-            def templates = templateHealth.get(cloud)
-            if (templates.size() != 1 || templates.get(null) == null) {
-                templates.each { String template, Health th ->
-                    tr {
-                        td()
-                        td(template)
-                        td {
-                            def score = th.overall
-                            l.icon("class": "${score.weather.iconClassName} icon-sm", alt: score.weather.score + "")
-                            st.nbsp()
-                            text(score)
+                def templates = templateHealth.get(cloud)
+                if (templates.size() != 1 || templates.get(null) == null) {
+                    templates.each { String template, Health th ->
+                        tr {
+                            td()
+                            td(template)
+                            td { score(th.overall) }
+                            td { score(th.current) }
+                            td(th.numSamples)
                         }
-                        td {
-                            def score = th.current
-                            l.icon("class": "${score.weather.iconClassName} icon-sm", alt: score.weather.score + "")
-                            st.nbsp()
-                            text(score)
-                        }
-                        td(th.numSamples)
                     }
                 }
             }
         }
-    }
     }
 
     f.section(title: 'Provisioning attempts') {

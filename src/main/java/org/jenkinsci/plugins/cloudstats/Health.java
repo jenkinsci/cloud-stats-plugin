@@ -116,7 +116,7 @@ public final class Health {
 
         private final float percent;
 
-        public Report(/* @java.annotation.Nonnegative */ float percent) {
+        public Report(float percent) {
             this.percent = percent;
         }
 
