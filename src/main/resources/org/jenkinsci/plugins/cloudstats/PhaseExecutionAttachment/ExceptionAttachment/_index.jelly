@@ -23,6 +23,11 @@
   -->
 
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core">
-    <pre class="cloud-stats-exception">${it.text}</pre>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+    <st:adjunct includes="lib.cloudstats.cloudstats"/>
+    <!-- the stack trace, with a button to copy it that shows on hover -->
+    <div class="cloud-stats-code">
+        <pre class="cloud-stats-exception">${it.text}</pre>
+        <l:copyButton text="${it.text}" iconOnly="true" clazz="cloud-stats-code__copy" tooltip="${%Copy stack trace}"/>
+    </div>
 </j:jelly>

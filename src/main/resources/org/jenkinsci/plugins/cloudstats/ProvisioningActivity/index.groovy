@@ -123,7 +123,7 @@ def body = {
                                             l.icon(src: "symbol-chevron-forward", class: "cloud-stats-trace__chevron")
                                             span(class: "cloud-stats-trace__message", attachment.title)
                                         }
-                                        pre(class: "cloud-stats-exception", attachment.text)
+                                        st.include(it: attachment, page: "_index")
                                         a(class: "cloud-stats-trace__permalink", href: "${url}/phase/${phase}/${urlName}/",
                                                 "Open in a page of its own")
                                     }

@@ -119,9 +119,37 @@
   white-space: nowrap;
 }
 
-.cloud-stats-trace .cloud-stats-exception {
+.cloud-stats-trace .cloud-stats-code {
   margin-top: 0.5rem;
+}
+
+.cloud-stats-trace .cloud-stats-exception {
   max-height: 24rem;
+}
+
+/* Code with a button to copy it, which shows on hover or keyboard focus */
+.cloud-stats-code {
+  position: relative;
+}
+
+.cloud-stats-code__copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  opacity: 0;
+  background: var(--background);
+  transition: opacity var(--standard-transition);
+}
+
+.cloud-stats-code:hover .cloud-stats-code__copy,
+.cloud-stats-code__copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .cloud-stats-code__copy {
+    opacity: 1;
+  }
 }
 
 .cloud-stats-trace__permalink {
@@ -166,4 +194,13 @@
 .cloud-stats-label {
   font-weight: var(--font-bold-weight);
   min-height: 1.375rem;
+}
+
+/* Keep a row as wide as the list, so that a long line, such as of a stack trace, scrolls rather than widening it */
+.cloud-stats-attempt {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.cloud-stats-attempt .jenkins-item-list__item__details {
+  grid-template-columns: auto minmax(0, 1fr);
 }
