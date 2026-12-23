@@ -26,9 +26,7 @@ package org.jenkinsci.plugins.cloudstats.PhaseExecutionAttachment
 
 import org.jenkinsci.plugins.cloudstats.CloudAction
 import org.jenkinsci.plugins.cloudstats.CloudStatistics
-import org.jenkinsci.plugins.cloudstats.PhaseExecution
 import org.jenkinsci.plugins.cloudstats.PhaseExecutionAttachment
-import org.jenkinsci.plugins.cloudstats.ProvisioningActivity
 import org.kohsuke.stapler.Stapler
 
 def l = namespace(lib.LayoutTagLib)
@@ -38,8 +36,6 @@ def st = namespace("jelly:stapler")
 PhaseExecutionAttachment attachment = my
 
 def request = Stapler.currentRequest2
-def activity = request.findAncestor(ProvisioningActivity)
-PhaseExecution execution = request.findAncestorObject(PhaseExecution)
 // among the cloud's pages when reached from its tab
 CloudAction action = request.findAncestorObject(CloudAction)
 
@@ -47,14 +43,6 @@ def body = {
     st.adjunct(includes: "lib.cloudstats.cloudstats")
     if (action != null) {
         l.'app-bar'(title: attachment.displayName, headingLevel: "h2")
-    }
-    div(class: "jenkins-details jenkins-!-margin-bottom-3") {
-        if (activity != null) {
-            a(class: "jenkins-details__item", href: "${activity.url}/", activity.object.name)
-        }
-        if (execution != null) {
-            span(class: "jenkins-details__item", execution.phase.name().toLowerCase(Locale.ENGLISH).capitalize())
-        }
     }
     st.include(page: "_index", optional: true)
 }

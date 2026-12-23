@@ -98,7 +98,8 @@ def body = {
                             l.icon(src: icon, alt: execution.status.toString())
                         }
                         div(class: "jenkins-item-list__item__details__text") {
-                            span(class: "jenkins-item-list__item__label",
+                            // not core's label class: that covers the row, for a link, and would swallow clicks on the links below
+                            span(class: "cloud-stats-label",
                                     phase.name().toLowerCase(Locale.ENGLISH).capitalize())
                             div(class: "jenkins-item-list__item__description jenkins-details") {
                                 span(class: "jenkins-details__item", tooltip: df.format(execution.started),
@@ -113,16 +114,26 @@ def body = {
                                 String color = attachment.status == ProvisioningActivity.Status.FAIL ? "jenkins-!-error-color"
                                         : attachment.status == ProvisioningActivity.Status.WARN ? "jenkins-!-warning-color"
                                         : "jenkins-!-text-color-secondary"
-                                div(class: "cloud-stats-attempt__attachment") {
-                                    span(class: "cloud-stats-attempt__problem ${color}", tooltip: attachment.title,
-                                            attachment.title)
-                                    // the whole of it, such as a stack trace, on a page of its own
-                                    String urlName = execution.getUrlName(attachment)
-                                    if (urlName != null) {
-                                        a(class: "cloud-stats-attempt__more", href: "${url}/phase/${phase}/${urlName}/",
-                                                attachment instanceof PhaseExecutionAttachment.ExceptionAttachment
-                                                        ? "Stack trace" : "Details")
+                                String urlName = execution.getUrlName(attachment)
+                                if (attachment instanceof PhaseExecutionAttachment.ExceptionAttachment) {
+                                    // the message, opening to the stack trace; the trace has a page of its own too
+                                    details(class: "cloud-stats-trace") {
+                                        summary(class: "cloud-stats-trace__summary ${color}") {
+                                            l.icon(src: "symbol-chevron-forward", class: "cloud-stats-trace__chevron")
+                                            span(class: "cloud-stats-trace__message", attachment.title)
+                                        }
+                                        pre(class: "cloud-stats-exception", attachment.text)
+                                        a(class: "cloud-stats-trace__permalink", href: "${url}/phase/${phase}/${urlName}/",
+                                                "Open in a page of its own")
                                     }
+                                } else if (urlName != null) {
+                                    // what other plugins attach, on its own page
+                                    a(class: "cloud-stats-attempt__problem cloud-stats-attempt__link ${color}",
+                                            href: "${url}/phase/${phase}/${urlName}/", tooltip: attachment.title,
+                                            attachment.title)
+                                } else {
+                                    div(class: "cloud-stats-attempt__problem ${color}", tooltip: attachment.title,
+                                            attachment.title)
                                 }
                             }
                         }

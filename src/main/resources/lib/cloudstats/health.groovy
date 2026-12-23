@@ -22,7 +22,8 @@ div(class: "jenkins-item-list__item") {
         }
         div(class: "jenkins-item-list__item__details__text") {
             if (link == null) {
-                span(class: "jenkins-item-list__item__label", name)
+                // not core's label class: that covers the row, for a link
+                span(class: "cloud-stats-label", name)
             } else {
                 a(class: "jenkins-item-list__item__label", href: link, name)
             }
@@ -31,6 +32,12 @@ div(class: "jenkins-item-list__item") {
                 span(class: "jenkins-details__item", "${h.overall} overall")
                 span(class: "jenkins-details__item", "${h.numSamples} attempts")
             }
+        }
+    }
+    // a chevron to show that the row opens a page
+    if (link != null) {
+        div(class: "jenkins-item-list__item__actions cloud-stats-attempt__chevron") {
+            l.icon(src: "symbol-chevron-forward")
         }
     }
 }

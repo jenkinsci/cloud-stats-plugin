@@ -51,6 +51,14 @@ def descriptions = [failed: "Failed", warning: "Succeeded with warnings", runnin
                     succeeded: "Succeeded"]
 def kinds = acts.groupBy(kindOf)
 
+// a row's content, then a chevron to show that the row opens a page
+def chevronAfter = { Closure content ->
+    content()
+    div(class: "jenkins-item-list__item__actions cloud-stats-attempt__chevron") {
+        l.icon(src: "symbol-chevron-forward")
+    }
+}
+
 if (acts.empty) {
     l.notice(title: "No provisioning attempts", icon: "symbol-cloud")
     return
@@ -78,6 +86,7 @@ div(class: "cloud-stats-attempts") {
             String kind = kindOf(activity)
             String activityUrl = "${rootURL}/${baseUrl}activity/${activity.id.fingerprint}/"
             div(class: "jenkins-item-list__item cloud-stats-attempt", "data-kind": kind) {
+                chevronAfter {
                 div(class: "jenkins-item-list__item__details") {
                     div(class: "cloud-stats-attempt__icon", tooltip: descriptions[kind]) {
                         l.icon(src: icons[kind], alt: descriptions[kind])
@@ -106,7 +115,7 @@ div(class: "cloud-stats-attempts") {
                                         "${name} ${getTimeSpanString(Math.abs(duration))}${duration < 0 ? ' so far' : ''}")
                             }
                         }
-                        // the problems, one line each: the whole of each in its tooltip and on its own page
+                        // the problems, one line each: the whole of each in its tooltip and on the attempt's page
                         activity.phaseExecutions.values().each { PhaseExecution execution ->
                             if (execution == null) {
                                 return
@@ -122,6 +131,7 @@ div(class: "cloud-stats-attempts") {
                             }
                         }
                     }
+                }
                 }
             }
         }
