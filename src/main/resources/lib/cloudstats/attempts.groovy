@@ -1,13 +1,15 @@
 /**
- * List provisioning attempts in tabular form.
+ * List provisioning attempts, the most recent first, with tabs to show only some of them.
  *
  * @param stats An instance of CloudStatistics.
  * @param activities A collection of activities to display.
+ * @param base The URL of the statistics page the activities' own pages are under, relative to the root URL and
+ *        ending in a slash: cloud-stats/ by default, or a cloud's tab.
  * @param showCloud Whether to show each activity's cloud, by default true; false on the pages of one cloud.
+ * @param filters Whether to show the tabs that filter the attempts, by default true.
  */
 package lib.cloudstats
 
-import jenkins.model.Jenkins
 import org.jenkinsci.plugins.cloudstats.CloudStatistics
 import org.jenkinsci.plugins.cloudstats.PhaseExecution
 import org.jenkinsci.plugins.cloudstats.PhaseExecutionAttachment
@@ -18,111 +20,118 @@ import java.text.SimpleDateFormat
 
 import static hudson.Util.getTimeSpanString
 
+def l = namespace(lib.LayoutTagLib)
 def st = namespace("jelly:stapler")
 
 // Pull vars from binding into script for type safety / code assistance
 CloudStatistics cs = stats
 Collection<ProvisioningActivity> acts = activities
-Jenkins j = app
-// optional: pages about one cloud leave its name out
+String baseUrl = context.getVariable("base") ?: "cloud-stats/"
 boolean showCloud = context.getVariable("showCloud") != false
+boolean showFilters = context.getVariable("filters") != false
 
-st.adjunct(includes: "lib.cloudstats.attempts-table")
-
-// the semantic colour of each status, which also tints a badge
-def colors = [
-    (ProvisioningActivity.Status.OK)  : "success",
-    (ProvisioningActivity.Status.WARN): "warning",
-    (ProvisioningActivity.Status.FAIL): "error",
-]
+st.adjunct(includes: "lib.cloudstats.cloudstats")
 
 DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
 long now = System.currentTimeMillis()
 
-// a time as "3 hr 2 min ago", with the exact time as a tooltip and the timestamp to sort by
-def when = { PhaseExecution execution ->
-    td(class: "jenkins-table__cell--no-wrap", data: execution.startedTimestamp) {
-        span(tooltip: df.format(execution.started), "${getTimeSpanString(now - execution.startedTimestamp)} ago")
+// what a filter tab matches: failed, warning, running or succeeded
+def kindOf = { ProvisioningActivity a ->
+    if (a.status == ProvisioningActivity.Status.FAIL) {
+        return "failed"
     }
+    if (a.status == ProvisioningActivity.Status.WARN) {
+        return "warning"
+    }
+    return a.currentPhase == ProvisioningActivity.Phase.COMPLETED ? "succeeded" : "running"
+}
+def icons = [failed: "symbol-status-red", warning: "symbol-status-yellow", running: "symbol-status-blue-anime",
+             succeeded: "symbol-status-blue"]
+def descriptions = [failed: "Failed", warning: "Succeeded with warnings", running: "In progress",
+                    succeeded: "Succeeded"]
+def kinds = acts.groupBy(kindOf)
+
+if (acts.empty) {
+    l.notice(title: "No provisioning attempts", icon: "symbol-cloud")
+    return
 }
 
-table(class: "jenkins-table sortable cloud-stats-attempts", id: "cloud-stat-grid") {
-  thead {
-    tr {
-      th("Status")
-      if (showCloud) {
-        th("Cloud")
-      }
-      th("Template"); th("Name"); th("Started"); th("Provisioning"); th("Launch"); th("Operation")
-      th("Completed")
+div(class: "cloud-stats-attempts") {
+    if (showFilters) {
+        div(class: "jenkins-tabs cloud-stats-attempts__filters", role: "group", "aria-label": "Filter the attempts") {
+            [["all", "All"], ["failed", "Failed"], ["warning", "Warnings"], ["running", "In progress"]].each { k, label ->
+                int count = k == "all" ? acts.size() : (kinds[k]?.size() ?: 0)
+                a(href: "?attempts=${k}", class: "jenkins-tabs__tab" + (k == "all" ? " jenkins-tabs__tab--selected" : ""),
+                        "data-filter": k) {
+                    span(class: "jenkins-tabs__label", "data-label": label, label)
+                    if (k != "all" && count > 0) {
+                        span(class: "jenkins-badge", count)
+                    }
+                }
+            }
+        }
     }
-  }
 
-  String[] computerNames = j.getComputers().collect { it.name }
-  tbody {
-  acts.reverseEach { ProvisioningActivity activity ->
-    def activityStatus = activity.status
-    boolean inProgress = activity.currentPhase != ProvisioningActivity.Phase.COMPLETED
-    tr {
-      td(class: "jenkins-table__cell--no-wrap", data: activityStatus.ordinal()) {
-        if (inProgress && activityStatus == ProvisioningActivity.Status.OK) {
-          span(class: "jenkins-badge jenkins-!-accent-color", "In progress")
-        } else {
-          def label = [OK: "Succeeded", WARN: "Warning", FAIL: "Failed"][activityStatus.name()]
-          span(class: "jenkins-badge jenkins-!-${colors[activityStatus]}-color", label)
-        }
-      }
-      if (showCloud) {
-        td(class: "jenkins-table__cell--no-wrap", activity.id.cloudName)
-      }
-      td(class: "jenkins-table__cell--no-wrap", activity.id.templateName)
-      td(class: "jenkins-table__cell--no-wrap") {
-        def n = activity.name
-        if (computerNames.contains(n)) {
-          a(href: rootURL + "/computer/" + n + "/") { text(n) }
-        } else {
-          text(n)
-        }
-      }
-      when(activity.getPhaseExecution(ProvisioningActivity.Phase.PROVISIONING))
-      for (ProvisioningActivity.Phase phase : ProvisioningActivity.Phase.values()) {
-        PhaseExecution execution = activity.getPhaseExecution(phase)
-        if (execution == null) {
-          td() // empty cell
-          continue
-        }
-        boolean completed = execution.phase == ProvisioningActivity.Phase.COMPLETED
-        // when it completed, otherwise how long the phase took
-        def duration = completed ? 0 : activity.getDuration(execution)
-        td(data: completed ? execution.startedTimestamp : Math.abs(duration)) {
-          div(class: "jenkins-table__cell--no-wrap") {
-            if (completed) {
-              span(tooltip: df.format(execution.started), "${getTimeSpanString(now - execution.startedTimestamp)} ago")
-            } else {
-              text(getTimeSpanString(Math.abs(duration)))
-              if (duration < 0) {
-                span(class: "jenkins-!-text-color-secondary", " so far")
-              }
+    div(class: "jenkins-item-list") {
+        // the most recent first
+        acts.sort(false) { -it.startedTimestamp }.each { ProvisioningActivity activity ->
+            String kind = kindOf(activity)
+            String activityUrl = "${rootURL}/${baseUrl}activity/${activity.id.fingerprint}/"
+            div(class: "jenkins-item-list__item cloud-stats-attempt", "data-kind": kind) {
+                div(class: "jenkins-item-list__item__details") {
+                    div(class: "cloud-stats-attempt__icon", tooltip: descriptions[kind]) {
+                        l.icon(src: icons[kind], alt: descriptions[kind])
+                    }
+                    div(class: "jenkins-item-list__item__details__text") {
+                        a(class: "jenkins-item-list__item__label", href: activityUrl, activity.name ?: activity.id.toString())
+                        div(class: "jenkins-item-list__item__description jenkins-details") {
+                            String where = showCloud ? activity.id.cloudName : null
+                            if (activity.id.templateName != null) {
+                                where = where == null ? activity.id.templateName : "${where} / ${activity.id.templateName}"
+                            }
+                            if (where != null) {
+                                span(class: "jenkins-details__item", where)
+                            }
+                            span(class: "jenkins-details__item", tooltip: df.format(activity.started),
+                                    "Started ${getTimeSpanString(now - activity.startedTimestamp)} ago")
+                            // how long each phase took, or has taken so far
+                            for (ProvisioningActivity.Phase phase : ProvisioningActivity.Phase.values()) {
+                                PhaseExecution execution = activity.getPhaseExecution(phase)
+                                if (execution == null || phase == ProvisioningActivity.Phase.COMPLETED) {
+                                    continue
+                                }
+                                long duration = activity.getDuration(execution)
+                                String name = phase.name().toLowerCase(Locale.ENGLISH).capitalize()
+                                span(class: "jenkins-details__item",
+                                        "${name} ${getTimeSpanString(Math.abs(duration))}${duration < 0 ? ' so far' : ''}")
+                            }
+                        }
+                        // the problems, one line each: the whole of each in its tooltip and on its own page
+                        activity.phaseExecutions.values().each { PhaseExecution execution ->
+                            if (execution == null) {
+                                return
+                            }
+                            for (PhaseExecutionAttachment attachment : execution.attachments) {
+                                if (attachment.status == ProvisioningActivity.Status.OK) {
+                                    continue
+                                }
+                                String color = attachment.status == ProvisioningActivity.Status.FAIL ? "error" : "warning"
+                                div(class: "cloud-stats-attempt__problem jenkins-!-${color}-color", tooltip: attachment.title) {
+                                    String urlName = execution.getUrlName(attachment)
+                                    if (urlName == null) {
+                                        text(attachment.title)
+                                    } else {
+                                        a(href: "${activityUrl}phase/${execution.phase}/${urlName}/", attachment.title)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
-          }
-          for (PhaseExecutionAttachment attachment : execution.attachments) {
-            // one line each, the whole of it in the tooltip and on the attachment's page
-            // a note that is no problem is secondary text, not a success
-            String color = attachment.status == ProvisioningActivity.Status.OK
-                    ? "text-color-secondary" : "${colors[attachment.status]}-color"
-            div(class: "cloud-stats-attempts__attachment jenkins-!-${color}",
-                tooltip: attachment.title) {
-              def url = cs.getUrl(activity, execution, attachment)
-              if (url == null) {
-                text(attachment.title)
-              } else {
-                a(href: rootURL + url) { text(attachment.title) }
-              }
-            }
-          }
         }
-      }
     }
-  }
-  }
+    if (showFilters) {
+        l.notice(title: "No attempts match", icon: "symbol-cloud", clazz: "cloud-stats-attempts__none")
+    }
 }

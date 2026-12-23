@@ -1,0 +1,84 @@
+.cloud-stats-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--section-padding);
+  margin-bottom: var(--section-padding);
+}
+
+.cloud-stats-summary__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: var(--font-bold-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud-stats-summary__stat svg,
+.cloud-stats-summary__stat img {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cloud-stats-summary__total {
+  color: var(--text-color-secondary);
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.cloud-stats-attempts__filters {
+  margin-bottom: var(--section-padding);
+}
+
+.cloud-stats-attempt[hidden] {
+  display: none;
+}
+
+.cloud-stats-attempt__icon {
+  display: flex;
+  align-self: start;
+  padding-top: 0.125rem;
+}
+
+.cloud-stats-attempt__icon svg,
+.cloud-stats-attempt__icon img {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.cloud-stats-attempt .jenkins-details__item {
+  min-height: 0;
+}
+
+.cloud-stats-attempt__problem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+}
+
+.cloud-stats-attempt__problem a {
+  color: inherit;
+}
+
+.cloud-stats-attempts__none {
+  display: none;
+}
+
+.cloud-stats-attempts--empty .cloud-stats-attempts__none {
+  display: flex;
+}
+
+.cloud-stats-attempts--empty .jenkins-item-list {
+  display: none;
+}
+
+.cloud-stats-exception {
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  border-radius: var(--form-input-border-radius);
+  background: var(--button-background);
+  font-size: var(--font-size-xs);
+  white-space: pre;
+}

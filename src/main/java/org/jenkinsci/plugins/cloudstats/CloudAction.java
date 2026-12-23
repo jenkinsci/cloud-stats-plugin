@@ -29,6 +29,7 @@ import hudson.Extension;
 import hudson.slaves.Cloud;
 import java.util.Collection;
 import java.util.Collections;
+import jenkins.model.Jenkins;
 import jenkins.model.Tab;
 import jenkins.model.TransientActionFactory;
 import org.kohsuke.accmod.Restricted;
@@ -51,6 +52,19 @@ public class CloudAction extends Tab {
 
     public CloudStatistics getCloudStatistics() {
         return CloudStatistics.get();
+    }
+
+    /**
+     * An activity of this cloud, so that its pages are among the cloud's.
+     *
+     * @param hashString The fingerprint of the activity's ID.
+     */
+    @Restricted(NoExternalUse.class) // Stapler only
+    public @CheckForNull ProvisioningActivity getActivity(@NonNull String hashString) {
+        CloudStatistics stats = getCloudStatistics();
+        Jenkins.get().checkPermission(stats.getRequiredPermission());
+        ProvisioningActivity activity = stats.getActivity(hashString);
+        return activity != null && activity.getId().getCloudName().equals(cloud.name) ? activity : null;
     }
 
     @CheckForNull

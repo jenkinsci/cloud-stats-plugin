@@ -29,55 +29,37 @@ import org.jenkinsci.plugins.cloudstats.CloudAction
 import org.jenkinsci.plugins.cloudstats.Health
 
 def l = namespace(lib.LayoutTagLib)
-def f = namespace(lib.FormTagLib)
 def cs = namespace("lib/cloudstats")
-def st = namespace("jelly:stapler")
 
 // Pull vars from binding into script for type safety / code assistance
 CloudAction action = my
 
 String cloudName = action.cloud.name
 ActivityIndex index = action.cloudStatistics.index
-
-def score = { Health.Report report ->
-    l.icon("class": "${report.weather.iconClassName} icon-sm", alt: report.weather.score + "")
-    st.nbsp()
-    text(report)
-}
+String base = "${action.cloud.url}${action.urlName}/"
+def activities = index.forCloud(cloudName)
 
 // no title: the tab, a URL of its own, is in the breadcrumbs already
 l.'cloud-subpage'(cloud: action.cloud) {
     l.'app-bar'(title: action.displayName, headingLevel: "h2")
 
-    Health cloudHealth = index.cloudHealth(cloudName)
-    table(class: "sortable jenkins-table", id: "cloud-stats-overview") {
-        thead {
-            tr {
-                th("Template"); th("Overall success rate"); th("Current success rate"); th("Sample count")
-            }
-        }
-        tbody {
-            tr {
-                td { b("All templates") }
-                td { score(cloudHealth.overall) }
-                td { score(cloudHealth.current) }
-                td(cloudHealth.numSamples)
-            }
-            Map<String, Health> templates = index.healthByTemplate().get(cloudName)
-            if (templates != null && (templates.size() != 1 || templates.get(null) == null)) {
-                templates.each { String template, Health th ->
-                    tr {
-                        td(template)
-                        td { score(th.overall) }
-                        td { score(th.current) }
-                        td(th.numSamples)
-                    }
+    cs.summary(activities: activities, health: index.cloudHealth(cloudName))
+
+    // the templates, unless the cloud reports none
+    Map<String, Health> templates = index.healthByTemplate().get(cloudName)
+    if (templates != null && templates.keySet() != [null] as Set) {
+        section(class: "jenkins-section") {
+            h2(class: "jenkins-section__title", "Templates")
+            div(class: "jenkins-item-list") {
+                templates.sort { a, b -> a.value.current <=> b.value.current }.each { String template, Health th ->
+                    cs.health(name: template, health: th)
                 }
             }
         }
     }
 
-    f.section(title: "Provisioning attempts") {
-        cs.attempts(stats: action.cloudStatistics, activities: index.forCloud(cloudName), showCloud: false)
+    section(class: "jenkins-section", id: "cloud-stats-attempts") {
+        h2(class: "jenkins-section__title", "Provisioning attempts")
+        cs.attempts(stats: action.cloudStatistics, activities: activities, base: base, showCloud: false)
     }
 }

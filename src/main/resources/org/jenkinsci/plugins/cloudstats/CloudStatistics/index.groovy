@@ -28,64 +28,32 @@ import org.jenkinsci.plugins.cloudstats.CloudStatistics
 import org.jenkinsci.plugins.cloudstats.Health
 
 def l = namespace(lib.LayoutTagLib)
-def f = namespace(lib.FormTagLib)
 def cs = namespace("lib/cloudstats")
-def st = namespace("jelly:stapler")
 
 // Pull vars from binding into script for type safety / code assistance
 CloudStatistics stats = my
 
-def score = { Health.Report report ->
-    l.icon("class": "${report.weather.iconClassName} icon-sm", alt: report.weather.score + "")
-    st.nbsp()
-    text(report)
-}
+def index = stats.index
+def activities = stats.activities
 
-// wide: the attempts have eight columns
 l.'settings-subpage'(permission: stats.getRequiredPermission(), width: "wide") {
-    table(class: "sortable jenkins-table", id: "cloud-stats-overview") {
-        thead {
-            tr {
-                th("Cloud"); th("Template"); th("Overall success rate"); th("Current success rate");
-                th("Sample count")
-            }
-        }
-        tbody {
-            def index = stats.index
-            def templateHealth = index.healthByTemplate()
-            index.healthByCloud().each { String cloud, Health ch ->
-                tr {
-                    td {
-                        // the cloud's own statistics, while it exists
-                        def c = app.getCloud(cloud)
-                        if (c == null) {
-                            text(cloud)
-                        } else {
-                            a(href: "${rootURL}/${c.url}cloud-stats/", cloud)
-                        }
-                    }
-                    td()
-                    td { score(ch.overall) }
-                    td { score(ch.current) }
-                    td(ch.numSamples)
-                }
-                def templates = templateHealth.get(cloud)
-                if (templates.size() != 1 || templates.get(null) == null) {
-                    templates.each { String template, Health th ->
-                        tr {
-                            td()
-                            td(template)
-                            td { score(th.overall) }
-                            td { score(th.current) }
-                            td(th.numSamples)
-                        }
-                    }
+    cs.summary(activities: activities, health: new Health(activities))
+
+    if (!index.healthByCloud().isEmpty()) {
+        section(class: "jenkins-section") {
+            h2(class: "jenkins-section__title", "Clouds")
+            div(class: "jenkins-item-list") {
+                index.healthByCloud().each { String cloud, Health ch ->
+                    // the cloud's own statistics, while it exists
+                    def c = app.getCloud(cloud)
+                    cs.health(name: cloud, health: ch, href: c == null ? null : "${rootURL}/${c.url}cloud-stats/")
                 }
             }
         }
     }
 
-    f.section(title: 'Provisioning attempts') {
-        cs.attempts(stats: stats, activities: stats.activities)
+    section(class: "jenkins-section", id: "cloud-stats-attempts") {
+        h2(class: "jenkins-section__title", "Provisioning attempts")
+        cs.attempts(stats: stats, activities: activities)
     }
 }

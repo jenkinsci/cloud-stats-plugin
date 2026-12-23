@@ -415,14 +415,15 @@ class CloudStatisticsTest {
         cs.attach(pa, COMPLETED, new ExceptionAttachment(OK, new Error("OKmsg1")));
         cs.attach(pa, COMPLETED, new ExceptionAttachment(OK, new Error("OKmsg2")));
 
-        // All 6 attachments can be navigated to
+        // All 6 attachments can be navigated to from the activity's page
         JenkinsRule.WebClient wc = j.createWebClient();
-        HtmlPage csp = wc.goTo("cloud-stats");
+        String activityPage = "cloud-stats/activity/" + pa.getId().getFingerprint() + "/";
+        HtmlPage csp = wc.goTo(activityPage);
         ArrayList<HtmlAnchor> attachments = new ArrayList<>();
         String numberedUrl = "WILL_BE_OVERRIDEN";
         for (HtmlAnchor anchor : csp.getAnchors()) {
             String href = anchor.getHrefAttribute();
-            if (href.contains(Integer.toString(pa.getId().getFingerprint()))) {
+            if (href.contains(pa.getId().getFingerprint() + "/phase/")) {
                 attachments.add(anchor);
                 if (href.contains(":1/")) {
                     numberedUrl = href;
@@ -431,7 +432,7 @@ class CloudStatisticsTest {
         }
         assertThat(attachments.size(), equalTo(6));
         for (HtmlAnchor attachment : attachments) {
-            wc.goTo("cloud-stats");
+            wc.goTo(activityPage);
             Page attPage = attachment.click();
             assertThat(attPage.getWebResponse().getContentAsString(), containsString("java.lang.Error"));
         }
@@ -451,6 +452,20 @@ class CloudStatisticsTest {
                         .getStatusCode());
 
         assertEquals(cs.getRetainedActivities(), cs.getNotCompletedActivities());
+    }
+
+    @Test
+    void cloudTabServesOnlyItsOwnActivities() {
+        TestCloud one = new TestCloud("one");
+        j.jenkins.clouds.add(one);
+        ProvisioningListener provisioningListener = ProvisioningListener.get();
+        ProvisioningActivity mine = provisioningListener.onStarted(new Id("one", "template"));
+        ProvisioningActivity theirs = provisioningListener.onStarted(new Id("two", "template"));
+
+        CloudAction action = new CloudAction(one);
+        assertSame(mine, action.getActivity(Integer.toString(mine.getId().getFingerprint())));
+        assertNull(action.getActivity(Integer.toString(theirs.getId().getFingerprint())));
+        assertNull(action.getActivity("not a fingerprint"));
     }
 
     @Test
