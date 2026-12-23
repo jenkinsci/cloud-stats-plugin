@@ -1,0 +1,13 @@
+.cloud-stats-attempts__attachment {
+  /* as wide as its cell, so that a long message doesn't widen its column */
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+}
+
+.cloud-stats-attempts__attachment a {
+  color: inherit;
+}
