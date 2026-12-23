@@ -210,3 +210,8 @@
 .cloud-stats-attempt .jenkins-item-list__item__details {
   grid-template-columns: auto minmax(0, 1fr);
 }
+
+/* the template whose statistics the cloud's tab shows */
+.cloud-stats-health--selected {
+  background: var(--item-background--hover);
+}

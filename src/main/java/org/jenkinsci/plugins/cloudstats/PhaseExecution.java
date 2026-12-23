@@ -33,6 +33,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
+import jenkins.model.Jenkins;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.DoNotUse;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
@@ -125,6 +126,8 @@ public final class PhaseExecution implements ModelObject {
      */
     @Restricted(NoExternalUse.class) // Stapler only
     public void doIndex(StaplerRequest2 req, StaplerResponse2 rsp) throws IOException {
+        // the statistics' own permission, as for their other pages: only a redirect, with no change to make by POST
+        Jenkins.get().checkPermission(CloudStatistics.get().getRequiredPermission());
         Ancestor activity = req.findAncestor(ProvisioningActivity.class);
         String url = activity == null ? ".." : activity.getUrl();
         rsp.sendRedirect2(url + "/#" + phase.name().toLowerCase(Locale.ENGLISH));
