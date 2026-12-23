@@ -58,9 +58,24 @@ def body = {
         l.'app-bar'(title: activity.name ?: activity.id.toString(), headingLevel: "h2")
     }
     div(class: "jenkins-details jenkins-!-margin-bottom-3") {
-        span(class: "jenkins-details__item", activity.id.cloudName)
+        // the cloud and template as chips, the cloud's linking to its statistics while it exists
+        def cloud = app.getCloud(activity.id.cloudName)
+        if (cloud == null) {
+            span(class: "jenkins-badge cloud-stats-chip") {
+                l.icon(src: "symbol-cloud")
+                text(activity.id.cloudName)
+            }
+        } else {
+            a(class: "jenkins-badge cloud-stats-chip", href: "${rootURL}/${cloud.url}cloud-stats/") {
+                l.icon(src: "symbol-cloud")
+                text(activity.id.cloudName)
+            }
+        }
         if (activity.id.templateName != null) {
-            span(class: "jenkins-details__item", activity.id.templateName)
+            span(class: "jenkins-badge cloud-stats-chip") {
+                l.icon(src: "symbol-details")
+                text(activity.id.templateName)
+            }
         }
         span(class: "jenkins-details__item", tooltip: df.format(activity.started),
                 "Started ${getTimeSpanString(now - activity.startedTimestamp)} ago")
@@ -98,12 +113,15 @@ def body = {
                                 String color = attachment.status == ProvisioningActivity.Status.FAIL ? "jenkins-!-error-color"
                                         : attachment.status == ProvisioningActivity.Status.WARN ? "jenkins-!-warning-color"
                                         : "jenkins-!-text-color-secondary"
-                                div(class: "cloud-stats-attempt__problem ${color}", tooltip: attachment.title) {
+                                div(class: "cloud-stats-attempt__attachment") {
+                                    span(class: "cloud-stats-attempt__problem ${color}", tooltip: attachment.title,
+                                            attachment.title)
+                                    // the whole of it, such as a stack trace, on a page of its own
                                     String urlName = execution.getUrlName(attachment)
-                                    if (urlName == null) {
-                                        text(attachment.title)
-                                    } else {
-                                        a(href: "${url}/phase/${phase}/${urlName}/", attachment.title)
+                                    if (urlName != null) {
+                                        a(class: "cloud-stats-attempt__more", href: "${url}/phase/${phase}/${urlName}/",
+                                                attachment instanceof PhaseExecutionAttachment.ExceptionAttachment
+                                                        ? "Stack trace" : "Details")
                                     }
                                 }
                             }

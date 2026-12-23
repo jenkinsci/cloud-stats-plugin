@@ -270,7 +270,12 @@ class CloudStatisticsTest {
         JenkinsRule.WebClient wc = j.createWebClient();
         j.jenkins.setAuthorizationStrategy(AuthorizationStrategy.UNSECURED);
 
-        Page page = wc.goTo("cloud-stats")
+        // the attempt's page, and from there its stack trace
+        HtmlPage activityPage = wc.goTo("cloud-stats")
+                .getAnchorByHref("/jenkins/cloud-stats/activity/"
+                        + failedToProvision.getId().getFingerprint() + "/")
+                .click();
+        Page page = activityPage
                 .getAnchorByHref("/jenkins" + cs.getUrl(failedToProvision, failedProvisioning, exception))
                 .click();
         assertThat(page.getWebResponse().getContentAsString(), containsString(EXCEPTION_MESSAGE));

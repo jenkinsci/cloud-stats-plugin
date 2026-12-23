@@ -116,14 +116,9 @@ div(class: "cloud-stats-attempts") {
                                     continue
                                 }
                                 String color = attachment.status == ProvisioningActivity.Status.FAIL ? "error" : "warning"
-                                div(class: "cloud-stats-attempt__problem jenkins-!-${color}-color", tooltip: attachment.title) {
-                                    String urlName = execution.getUrlName(attachment)
-                                    if (urlName == null) {
-                                        text(attachment.title)
-                                    } else {
-                                        a(href: "${activityUrl}phase/${execution.phase}/${urlName}/", attachment.title)
-                                    }
-                                }
+                                // the whole of it is on the activity's page
+                                div(class: "cloud-stats-attempt__problem jenkins-!-${color}-color", tooltip: attachment.title,
+                                        attachment.title)
                             }
                         }
                     }

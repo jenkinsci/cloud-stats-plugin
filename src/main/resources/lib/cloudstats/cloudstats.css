@@ -57,8 +57,22 @@
   font-size: var(--font-size-sm);
 }
 
-.cloud-stats-attempt__problem a {
-  color: inherit;
+.cloud-stats-attempt__attachment {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cloud-stats-attempt__more {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+}
+
+.cloud-stats-chip {
+  font-size: var(--font-size-xs);
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
 }
 
 .cloud-stats-attempts__none {
@@ -81,4 +95,8 @@
   background: var(--button-background);
   font-size: var(--font-size-xs);
   white-space: pre;
+}
+
+.cloud-stats-attempt__attachment .cloud-stats-attempt__problem {
+  min-width: 0;
 }
