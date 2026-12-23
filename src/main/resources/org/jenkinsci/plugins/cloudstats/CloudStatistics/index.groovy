@@ -46,7 +46,7 @@ l.'settings-subpage'(permission: stats.getRequiredPermission(), width: "wide") {
                 index.healthByCloud().each { String cloud, Health ch ->
                     // the cloud's own statistics, while it exists
                     def c = app.getCloud(cloud)
-                    cs.health(name: cloud, health: ch, href: c == null ? null : "${rootURL}/${c.url}cloud-stats/")
+                    cs.health(name: cloud, health: ch, href: c == null ? null : "${rootURL}/manage/${c.url}cloud-stats/")
                 }
             }
         }

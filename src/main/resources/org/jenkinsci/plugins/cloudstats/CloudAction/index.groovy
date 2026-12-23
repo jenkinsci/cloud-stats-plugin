@@ -36,7 +36,7 @@ CloudAction action = my
 
 String cloudName = action.cloud.name
 ActivityIndex index = action.cloudStatistics.index
-String base = "${action.cloud.url}${action.urlName}/"
+String base = "manage/${action.cloud.url}${action.urlName}/"
 def activities = index.forCloud(cloudName)
 
 // no title: the tab, a URL of its own, is in the breadcrumbs already

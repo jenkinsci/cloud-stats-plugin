@@ -273,7 +273,7 @@ class CloudStatisticsTest {
 
         // the attempt's page, and from there its stack trace
         HtmlPage activityPage = wc.goTo("cloud-stats")
-                .getAnchorByHref("/jenkins/cloud-stats/activity/"
+                .getAnchorByHref("/jenkins/manage/cloud-stats/activity/"
                         + failedToProvision.getId().getFingerprint() + "/")
                 .click();
         Page page = activityPage

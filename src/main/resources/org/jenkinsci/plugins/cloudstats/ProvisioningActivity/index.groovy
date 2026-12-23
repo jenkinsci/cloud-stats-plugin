@@ -66,7 +66,7 @@ def body = {
                 text(activity.id.cloudName)
             }
         } else {
-            a(class: "jenkins-badge cloud-stats-chip", href: "${rootURL}/${cloud.url}cloud-stats/") {
+            a(class: "jenkins-badge cloud-stats-chip", href: "${rootURL}/manage/${cloud.url}cloud-stats/") {
                 l.icon(src: "symbol-cloud")
                 text(activity.id.cloudName)
             }

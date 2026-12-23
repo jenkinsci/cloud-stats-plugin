@@ -322,7 +322,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
             return null;
         }
 
-        StringBuilder url = new StringBuilder("/cloud-stats/");
+        StringBuilder url = new StringBuilder("/manage/cloud-stats/");
         url.append("activity/").append(activity.getId().getFingerprint()).append('/');
         url.append("phase/").append(phaseExecution.getPhase().toString()).append('/');
         url.append(phaseExecution.getUrlName(attachment)).append('/');

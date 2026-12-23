@@ -4,7 +4,7 @@
  * @param stats An instance of CloudStatistics.
  * @param activities A collection of activities to display.
  * @param base The URL of the statistics page the activities' own pages are under, relative to the root URL and
- *        ending in a slash: cloud-stats/ by default, or a cloud's tab.
+ *        ending in a slash: manage/cloud-stats/ by default, or a cloud's tab under manage/.
  * @param showCloud Whether to show each activity's cloud, by default true; false on the pages of one cloud.
  * @param filters Whether to show the tabs that filter the attempts, by default true.
  */
@@ -26,7 +26,7 @@ def st = namespace("jelly:stapler")
 // Pull vars from binding into script for type safety / code assistance
 CloudStatistics cs = stats
 Collection<ProvisioningActivity> acts = activities
-String baseUrl = context.getVariable("base") ?: "cloud-stats/"
+String baseUrl = context.getVariable("base") ?: "manage/cloud-stats/"
 boolean showCloud = context.getVariable("showCloud") != false
 boolean showFilters = context.getVariable("filters") != false
 

@@ -43,7 +43,7 @@ boolean cloudViews = Actionable.class.isAssignableFrom(Cloud.class)
 if (widget.displayed) {
    style("#cloudstats { margin-bottom: 20px; }")
    CloudStatistics stats = CloudStatistics.get()
-    def title = "<a href='${rootURL}/${stats.getUrlName()}'>Cloud Statistics</a>"
+    def title = "<a href='${rootURL}/manage/${stats.getUrlName()}/'>Cloud Statistics</a>"
     l.pane(id: "cloudstats", width: 2, title: title) {
         def index = stats.index
         index.healthByTemplate().each { String cloudName, Map<String, Health> templates ->
@@ -53,7 +53,7 @@ if (widget.displayed) {
                     l.icon("class": "${score.weather.iconClassName} icon-sm", alt: score.weather.score + "")
                     st.nbsp()
                     if (cloudViews && j.getCloud(cloudName) != null) {
-                        a(href: rootURL + "/cloud/" + cloudName) {
+                        a(href: rootURL + "/manage/cloud/" + cloudName + "/") {
                             text(cloudName)
                         }
                     } else {
