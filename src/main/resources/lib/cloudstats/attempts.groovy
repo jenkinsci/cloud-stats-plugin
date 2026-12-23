@@ -21,6 +21,8 @@ import static hudson.Util.getTimeSpanString
 CloudStatistics cs = stats
 Collection<ProvisioningActivity> acts = activities
 Jenkins j = app
+// optional: pages about one cloud leave its name out
+boolean showCloud = context.getVariable("showCloud") != false
 
 style("""
         #cloud-stat-grid {
@@ -55,7 +57,10 @@ style("""
 table(class: "sortable jenkins-table", id: "cloud-stat-grid") {
   thead {
     tr {
-      th("Cloud"); th("Template"); th("Name"); th("Started"); th("Provisioning"); th("Launch"); th("Operation");
+      if (showCloud) {
+        th("Cloud")
+      }
+      th("Template"); th("Name"); th("Started"); th("Provisioning"); th("Launch"); th("Operation");
       th("Completed")
     }
   }
@@ -67,7 +72,9 @@ table(class: "sortable jenkins-table", id: "cloud-stat-grid") {
   acts.reverseEach { ProvisioningActivity activity ->
     def activityStatus = activity.status
     tr("class": "status-${activityStatus}") {
-      td(activity.id.cloudName)
+      if (showCloud) {
+        td(activity.id.cloudName)
+      }
       td(activity.id.templateName)
       td {
         def n = activity.name

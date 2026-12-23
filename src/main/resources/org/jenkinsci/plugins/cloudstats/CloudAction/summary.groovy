@@ -17,12 +17,6 @@ ActivityIndex index = action.cloudStatistics.index
 Health.Report report = index.cloudHealth(action.cloud.name).current
 HealthReport hr = report.weather
 
-h2 {
-    l.icon("class": "${hr.iconClassName} icon-md", alt: hr.score + "")
-    st.nbsp()
-    text("${action.displayName} (Health ${report})")
-}
-
 int provisioning = launching = operating = 0
 def noteworthy = []
 index.forCloud(action.cloud.name).each {
@@ -37,22 +31,30 @@ index.forCloud(action.cloud.name).each {
         noteworthy << it
     }
 }
-table {
-    tr {
-        th("Operation")
-        td(operating)
-    }
-    tr {
-        th("Provisioning")
-        td(provisioning)
-    }
-    tr {
-        th("Launching")
-        td(launching)
-    }
-}
 
-if (!noteworthy.empty) {
-    h2("Recent Problems")
-    cs.attempts(activities: noteworthy, stats: action.cloudStatistics)
+l.card(title: action.displayName, expandable: action.urlName) {
+    div(class: "cloud-stats-summary") {
+        div(class: "cloud-stats-summary__health") {
+            l.icon("class": "${hr.iconClassName} icon-lg", alt: hr.score + "")
+            div {
+                div(class: "jenkins-!-text-color-secondary", "Health")
+                b("${report}")
+            }
+        }
+        [["Operating", operating], ["Provisioning", provisioning], ["Launching", launching]].each { String label, int count ->
+            div {
+                div(class: "jenkins-!-text-color-secondary", label)
+                b(count)
+            }
+        }
+    }
+    style("""
+        .cloud-stats-summary { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
+        .cloud-stats-summary__health { display: flex; gap: 0.75rem; align-items: center; }
+    """)
+    if (!noteworthy.empty) {
+        // the most recent few: the tab has the rest
+        h3(class: "jenkins-!-margin-top-3", "Recent problems")
+        cs.attempts(activities: noteworthy.takeRight(5), stats: action.cloudStatistics, showCloud: false)
+    }
 }

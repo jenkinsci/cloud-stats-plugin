@@ -55,7 +55,15 @@ l.'settings-subpage'(permission: stats.getRequiredPermission(), width: "wide") {
             def templateHealth = index.healthByTemplate()
             index.healthByCloud().each { String cloud, Health ch ->
                 tr {
-                    td(cloud)
+                    td {
+                        // the cloud's own statistics, while it exists
+                        def c = app.getCloud(cloud)
+                        if (c == null) {
+                            text(cloud)
+                        } else {
+                            a(href: "${rootURL}/${c.url}cloud-stats/", cloud)
+                        }
+                    }
                     td()
                     td { score(ch.overall) }
                     td { score(ch.current) }

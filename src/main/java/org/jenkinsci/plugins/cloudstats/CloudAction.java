@@ -26,25 +26,26 @@ package org.jenkinsci.plugins.cloudstats;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
-import hudson.model.Action;
 import hudson.slaves.Cloud;
 import java.util.Collection;
 import java.util.Collections;
+import jenkins.model.Tab;
 import jenkins.model.TransientActionFactory;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
- * Attach statistics info to cloud page.
+ * The statistics of a cloud: a tab of its page, and a summary on its overview.
  *
  * @author ogondza.
  */
 @Restricted(NoExternalUse.class)
-public class CloudAction implements Action {
+public class CloudAction extends Tab {
 
     public final Cloud cloud;
 
     public CloudAction(Cloud cloud) {
+        super(cloud);
         this.cloud = cloud;
     }
 
@@ -61,13 +62,13 @@ public class CloudAction implements Action {
     @CheckForNull
     @Override
     public String getDisplayName() {
-        return "Cloud Statistics";
+        return "Statistics";
     }
 
     @CheckForNull
     @Override
     public String getUrlName() {
-        return "/cloud-stats/";
+        return "cloud-stats";
     }
 
     @Extension
@@ -79,7 +80,7 @@ public class CloudAction implements Action {
 
         @NonNull
         @Override
-        public Collection<? extends Action> createFor(@NonNull Cloud cloud) {
+        public Collection<? extends Tab> createFor(@NonNull Cloud cloud) {
             return Collections.singletonList(new CloudAction(cloud));
         }
     }
