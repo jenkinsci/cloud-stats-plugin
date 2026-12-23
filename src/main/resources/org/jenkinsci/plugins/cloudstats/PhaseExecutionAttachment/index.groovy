@@ -42,7 +42,8 @@ CloudAction action = request.findAncestorObject(CloudAction)
 def body = {
     st.adjunct(includes: "lib.cloudstats.cloudstats")
     if (action != null) {
-        l.'app-bar'(title: attachment.displayName, headingLevel: "h2")
+        // the whole message: the display name, cut short, is for the breadcrumb
+        l.'app-bar'(title: attachment.title, headingLevel: "h2")
     }
     st.include(page: "_index", optional: true)
 }
@@ -51,5 +52,5 @@ if (action != null) {
     l.'cloud-subpage'([cloud: action.cloud], body)
 } else {
     l.'settings-subpage'([managementLink: CloudStatistics.get(), permission: CloudStatistics.get().requiredPermission,
-            description: '', title: attachment.displayName], body)
+            description: '', title: attachment.title], body)
 }
