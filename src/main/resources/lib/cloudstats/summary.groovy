@@ -4,6 +4,7 @@
  *
  * @param activities The activities to sum up.
  * @param health Their health.
+ * @param href The URL of the page that lists the activities, which the cards link to; by default this page.
  */
 package lib.cloudstats
 
@@ -15,6 +16,7 @@ def st = namespace("jelly:stapler")
 
 Collection<ProvisioningActivity> acts = activities
 Health h = health
+String list = context.getVariable("href") ?: ""
 
 st.adjunct(includes: "lib.cloudstats.cloudstats")
 
@@ -30,16 +32,16 @@ div(class: "cloud-stats-summary") {
             text(h.current)
         }
     }
-    l.card(title: "Attempts", expandable: "?attempts=all#cloud-stats-attempts") {
+    l.card(title: "Attempts", expandable: "${list}?attempts=all#cloud-stats-attempts") {
         div(class: "cloud-stats-summary__stat", acts.size())
     }
-    l.card(title: "In progress", expandable: "?attempts=running#cloud-stats-attempts") {
+    l.card(title: "In progress", expandable: "${list}?attempts=running#cloud-stats-attempts") {
         div(class: "cloud-stats-summary__stat", inProgress)
     }
     l.card(title: "Operating") {
         div(class: "cloud-stats-summary__stat", phases[ProvisioningActivity.Phase.OPERATING] ?: 0)
     }
-    l.card(title: "Failed", expandable: "?attempts=failed#cloud-stats-attempts") {
+    l.card(title: "Failed", expandable: "${list}?attempts=failed#cloud-stats-attempts") {
         div(class: "cloud-stats-summary__stat" + (failed > 0 ? " jenkins-!-error-color" : ""), failed)
     }
 }
