@@ -82,6 +82,12 @@
   min-width: 0;
 }
 
+/* What a <details> holds inherits from a wrapper of the browser's, not from the <details>, so it misses the
+   border-box sizing that Jenkins has everything inherit: its buttons would grow by their padding */
+.cloud-stats-trace > * {
+  box-sizing: border-box;
+}
+
 .cloud-stats-trace__summary {
   display: flex;
   align-items: center;
