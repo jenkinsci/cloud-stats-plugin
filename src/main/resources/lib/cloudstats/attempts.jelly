@@ -35,7 +35,8 @@
         </j:if>
         <div class="jenkins-item-list">
           <j:forEach var="activity" items="${acts.newestFirst}">
-            <div class="jenkins-item-list__item cloud-stats-attempt" data-kind="${activity.kind}">
+            <div class="jenkins-item-list__item cloud-stats-attempt" data-kind="${activity.kind}"
+                 data-filters="${activity.filters}">
               <div class="jenkins-item-list__item__details">
                 <div class="cloud-stats-attempt__icon" tooltip="${activity.kindDescription}">
                   <l:icon src="${activity.kindIcon}" alt="${activity.kindDescription}"/>

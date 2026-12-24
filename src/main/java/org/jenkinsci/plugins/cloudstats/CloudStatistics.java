@@ -301,7 +301,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
     /** The health of all the clouds together. */
     @Restricted(NoExternalUse.class) // view only
     public @NonNull Health getHealth() {
-        return new Health(getActivities());
+        return getIndex().health();
     }
 
     /** The clouds, each opening its own statistics while it exists. */
@@ -310,7 +310,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
         List<HealthRow> rows = new ArrayList<>();
         StaplerRequest2 request = Stapler.getCurrentRequest2();
         String root = request == null ? "" : request.getContextPath();
-        for (Map.Entry<String, Health> e : getIndex().healthByCloud().entrySet()) {
+        for (Map.Entry<String, Health> e : getIndex().cloudsWorstFirst()) {
             Cloud c = Jenkins.get().getCloud(e.getKey());
             String href = c == null ? null : root + "/manage/" + c.getUrl() + "cloud-stats/";
             rows.add(new HealthRow(e.getKey(), e.getValue(), href, false));

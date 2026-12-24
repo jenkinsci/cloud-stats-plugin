@@ -32,6 +32,7 @@ import hudson.slaves.Cloud;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -518,7 +519,27 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
         if (status == Status.WARN) {
             return "warning";
         }
-        return getCurrentPhase() == Phase.COMPLETED ? "succeeded" : "running";
+        return isInProgress() ? "running" : "succeeded";
+    }
+
+    /** Provisioning or launching, as the In progress card and filter count it, whatever the status. */
+    @Restricted(NoExternalUse.class) // view only
+    public boolean isInProgress() {
+        Phase phase = getCurrentPhase();
+        return phase == Phase.PROVISIONING || phase == Phase.LAUNCHING;
+    }
+
+    /** The filter tabs that show the attempt, separated by spaces: its kind, and running while in progress. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getFilters() {
+        String kind = getKind();
+        return isInProgress() && !"running".equals(kind) ? kind + " running" : kind;
+    }
+
+    /** Whether a filter tab shows the attempt: failed, warning or running. */
+    @Restricted(NoExternalUse.class) // view only
+    public boolean matches(@NonNull String filter) {
+        return Arrays.asList(getFilters().split(" ")).contains(filter);
     }
 
     @Restricted(NoExternalUse.class) // view only

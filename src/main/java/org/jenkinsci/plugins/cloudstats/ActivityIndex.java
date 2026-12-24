@@ -146,6 +146,20 @@ public final class ActivityIndex {
         return new Health(filterForHealth(forTemplate(cloud, template)));
     }
 
+    /** The health of all the clouds together, from the attempts that are operating or completed. */
+    public @NonNull Health health() {
+        List<ProvisioningActivity> all = new ArrayList<>();
+        byCloud.values().forEach(all::addAll);
+        return new Health(filterForHealth(all));
+    }
+
+    /** The health of each cloud, the least healthy first. */
+    public @NonNull List<Map.Entry<String, Health>> cloudsWorstFirst() {
+        List<Map.Entry<String, Health>> clouds = new ArrayList<>(healthByCloud().entrySet());
+        clouds.sort(Map.Entry.comparingByValue((a, b) -> a.getCurrent().compareTo(b.getCurrent())));
+        return clouds;
+    }
+
     private Collection<ProvisioningActivity> filterForHealth(Collection<ProvisioningActivity> as) {
         List<ProvisioningActivity> samples = new ArrayList<>(as.size());
         for (ProvisioningActivity sample : as) {

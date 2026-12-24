@@ -108,9 +108,9 @@ public final class ActivityList {
         return activities.isEmpty();
     }
 
-    /** How many attempts a filter tab matches: failed, warning, running or succeeded. */
+    /** How many attempts a filter tab matches: failed, warning or running. */
     public int count(@NonNull String kind) {
-        return (int) activities.stream().filter(a -> a.getKind().equals(kind)).count();
+        return (int) activities.stream().filter(a -> a.matches(kind)).count();
     }
 
     public int getFailed() {
@@ -121,7 +121,7 @@ public final class ActivityList {
 
     /** Provisioning or launching. */
     public int getInProgress() {
-        return countIn(ProvisioningActivity.Phase.PROVISIONING) + countIn(ProvisioningActivity.Phase.LAUNCHING);
+        return count("running");
     }
 
     public int getOperating() {

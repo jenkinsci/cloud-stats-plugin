@@ -14,7 +14,7 @@ function initList(list) {
     });
     let shown = 0;
     list.querySelectorAll(".cloud-stats-attempt").forEach((item) => {
-      const match = filter === "all" || item.dataset.kind === filter;
+      const match = filter === "all" || item.dataset.filters.split(" ").includes(filter);
       item.hidden = !match;
       shown += match ? 1 : 0;
     });
