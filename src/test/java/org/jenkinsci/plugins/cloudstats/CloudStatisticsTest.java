@@ -319,6 +319,20 @@ class CloudStatisticsTest {
 
         // j.interactiveBreak();
 
+        // a template's statistics keep the template in the links of the filters and of the numbers
+        HtmlPage templateStats = wc.goTo("manage/cloud/MyCloud/cloud-stats/?template=broken-template");
+        assertNotNull(
+                templateStats.querySelector("a.jenkins-tabs__tab[href='?template=broken-template&attempts=failed']"));
+        assertNotNull(templateStats.querySelector(
+                "a.cloud-stats-summary__stat[href='?template=broken-template&attempts=failed#cloud-stats-attempts']"));
+        assertEquals(
+                "true",
+                templateStats
+                        .querySelector("a[data-filter='all']")
+                        .getAttributes()
+                        .getNamedItem("aria-current")
+                        .getNodeValue());
+
         assertNotNull(wc.goTo("").getAnchorByText("MyCloud"));
         j.jenkins.clouds.replace(new TestCloud("new")); // Remove used clouds
         try {

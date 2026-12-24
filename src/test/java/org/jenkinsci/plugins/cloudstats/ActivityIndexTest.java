@@ -167,6 +167,7 @@ class ActivityIndexTest {
         assertThat(launchingWithWarning.getFilters(), equalTo("warning running"));
         assertThat(provisioning.getFilters(), equalTo("running"));
         assertThat(operating.getFilters(), equalTo("succeeded"));
+        assertThat(launchingWithWarning.getKindDescription(), equalTo("In progress with warnings"));
     }
 
     private ProvisioningActivity enter(ProvisioningActivity provisioningActivity, ProvisioningActivity.Phase p) {

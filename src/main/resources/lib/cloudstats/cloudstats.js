@@ -10,7 +10,13 @@ function initList(list) {
   }
   const show = (filter) => {
     tabs.forEach((tab) => {
-      tab.classList.toggle("jenkins-tabs__tab--selected", tab.dataset.filter === filter);
+      const selected = tab.dataset.filter === filter;
+      tab.classList.toggle("jenkins-tabs__tab--selected", selected);
+      if (selected) {
+        tab.setAttribute("aria-current", "true");
+      } else {
+        tab.removeAttribute("aria-current");
+      }
     });
     let shown = 0;
     list.querySelectorAll(".cloud-stats-attempt").forEach((item) => {

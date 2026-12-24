@@ -14,6 +14,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+a.cloud-stats-summary__stat {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.cloud-stats-summary__stat:hover {
+  text-decoration: underline;
+}
+
+a.cloud-stats-summary__stat.jenkins-\!-error-color {
+  color: var(--error-color);
+}
+
 .cloud-stats-summary__stat svg,
 .cloud-stats-summary__stat img {
   width: 1.5rem;

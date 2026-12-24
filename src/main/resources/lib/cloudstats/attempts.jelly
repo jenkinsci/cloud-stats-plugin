@@ -8,11 +8,15 @@
     </st:attribute>
     <st:attribute name="showCloud">Whether to show each attempt's cloud. True by default.</st:attribute>
     <st:attribute name="filters">Whether to show the tabs that filter the list. True by default.</st:attribute>
+    <st:attribute name="query">
+      More of the query that the tabs' links keep, such as the template shown, ending in &amp;.
+    </st:attribute>
   </st:documentation>
   <j:set var="acts" value="${attrs.activities}"/>
   <j:set var="baseUrl" value="${attrs.base ?: 'manage/cloud-stats/'}"/>
   <j:set var="showCloud" value="${attrs.showCloud != false}"/>
   <j:set var="showFilters" value="${attrs.filters != false}"/>
+  <j:set var="query" value="${attrs.query ?: ''}"/>
   <st:adjunct includes="lib.cloudstats.cloudstats"/>
   <j:choose>
     <j:when test="${acts.isEmpty()}">
@@ -23,8 +27,9 @@
         <j:if test="${showFilters}">
           <div class="jenkins-tabs cloud-stats-attempts__filters" role="group" aria-label="Filter the attempts">
             <j:forEach var="f" items="${acts.filters}">
-              <a href="?attempts=${f.name}" class="jenkins-tabs__tab${f.all ? ' jenkins-tabs__tab--selected' : ''}"
-                 data-filter="${f.name}">
+              <a href="?${query}attempts=${f.name}"
+                 class="jenkins-tabs__tab${f.all ? ' jenkins-tabs__tab--selected' : ''}"
+                 aria-current="${f.all ? 'true' : null}" data-filter="${f.name}">
                 <span class="jenkins-tabs__label" data-label="${f.label}">${f.label}</span>
                 <j:if test="${!f.all and f.count > 0}">
                   <span class="jenkins-badge">${f.count}</span>

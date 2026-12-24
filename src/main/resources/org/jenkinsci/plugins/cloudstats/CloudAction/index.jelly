@@ -31,7 +31,7 @@
 
     <section class="jenkins-section" id="cloud-stats-attempts">
       <h2 class="jenkins-section__title">Provisioning attempts</h2>
-      <cs:attempts activities="${activities}" base="${it.base}" showCloud="${false}"/>
+      <cs:attempts activities="${activities}" base="${it.base}" showCloud="${false}" query="${view.query}"/>
     </section>
   </l:cloud-subpage>
 </j:jelly>

@@ -556,7 +556,7 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
     public @NonNull String getKindDescription() {
         return switch (getKind()) {
             case "failed" -> "Failed";
-            case "warning" -> "Succeeded with warnings";
+            case "warning" -> isInProgress() ? "In progress with warnings" : "Succeeded with warnings";
             case "running" -> "In progress";
             default -> "Succeeded";
         };

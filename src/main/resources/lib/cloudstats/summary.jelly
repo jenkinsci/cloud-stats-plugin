@@ -24,16 +24,17 @@
       </div>
     </l:card>
     <l:card title="Attempts" expandable="${list}?${query}attempts=all#cloud-stats-attempts">
-      <div class="cloud-stats-summary__stat">${acts.total}</div>
+      <a class="cloud-stats-summary__stat" href="${list}?${query}attempts=all#cloud-stats-attempts">${acts.total}</a>
     </l:card>
     <l:card title="In progress" expandable="${list}?${query}attempts=running#cloud-stats-attempts">
-      <div class="cloud-stats-summary__stat">${acts.inProgress}</div>
+      <a class="cloud-stats-summary__stat" href="${list}?${query}attempts=running#cloud-stats-attempts">${acts.inProgress}</a>
     </l:card>
     <l:card title="Operating">
       <div class="cloud-stats-summary__stat">${acts.operating}</div>
     </l:card>
     <l:card title="Failed" expandable="${list}?${query}attempts=failed#cloud-stats-attempts">
-      <div class="cloud-stats-summary__stat${acts.failed > 0 ? ' jenkins-!-error-color' : ''}">${acts.failed}</div>
+      <a class="cloud-stats-summary__stat${acts.failed > 0 ? ' jenkins-!-error-color' : ''}"
+         href="${list}?${query}attempts=failed#cloud-stats-attempts">${acts.failed}</a>
     </l:card>
   </div>
 </j:jelly>
