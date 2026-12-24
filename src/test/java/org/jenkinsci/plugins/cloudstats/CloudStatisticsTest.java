@@ -240,9 +240,9 @@ class CloudStatisticsTest {
         Node slave = TrackedAgent.create(warnId, j);
         ProvisioningActivity a = provisioningListener.onComplete(warnId, slave);
         final String WARNING_MESSAGE = "There is something attention worthy. There is something attention worthy.";
-        a.attach(LAUNCHING, new PhaseExecutionAttachment(WARN, WARNING_MESSAGE));
-
+        // The launching phase starts when the agent launches, so wait for that before attaching to it
         slave.toComputer().waitUntilOnline();
+        a.attach(LAUNCHING, new PhaseExecutionAttachment(WARN, WARNING_MESSAGE));
 
         Id okId = new Id("MyCloud", "working-template", "future-agent");
         provisioningListener.onStarted(okId);
