@@ -28,6 +28,10 @@ function initList(list) {
   };
   tabs.forEach((tab) => {
     tab.addEventListener("click", (event) => {
+      // let the browser open the filter in a new tab or window
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
       event.preventDefault();
       const url = new URL(window.location.href);
       url.searchParams.set("attempts", tab.dataset.filter);
