@@ -44,16 +44,20 @@
                 <div class="jenkins-item-list__item__details__text">
                   <a class="jenkins-item-list__item__label"
                      href="${rootURL}/${baseUrl}activity/${activity.id.fingerprint}/">${activity.label}</a>
-                  <div class="jenkins-item-list__item__description jenkins-details">
-                    <j:set var="where" value="${activity.where(showCloud)}"/>
-                    <j:if test="${where != null}">
-                      <span class="jenkins-details__item">${where}</span>
-                    </j:if>
-                    <span class="jenkins-details__item" tooltip="${activity.startedTime}">Started ${activity.startedAgo} ago</span>
-                    <!-- how long each phase took, or has taken so far -->
-                    <j:forEach var="duration" items="${activity.phaseDurations}">
-                      <span class="jenkins-details__item">${duration}</span>
-                    </j:forEach>
+                  <div class="jenkins-item-list__item__description">
+                    <div class="jenkins-details">
+                      <j:set var="where" value="${activity.where(showCloud)}"/>
+                      <j:if test="${where != null}">
+                        <span class="jenkins-details__item">${where}</span>
+                        <div class="jenkins-details__separator">•</div>
+                      </j:if>
+                      <span class="jenkins-details__item" tooltip="${activity.startedTime}">Started ${activity.startedAgo} ago</span>
+                      <!-- how long each phase took, or has taken so far -->
+                      <j:forEach var="duration" items="${activity.phaseDurations}">
+                        <div class="jenkins-details__separator">•</div>
+                        <span class="jenkins-details__item">${duration}</span>
+                      </j:forEach>
+                    </div>
                   </div>
                   <!-- the problems, one line each: the whole of each is in its tooltip and on the attempt's page -->
                   <j:forEach var="problem" items="${activity.problems}">

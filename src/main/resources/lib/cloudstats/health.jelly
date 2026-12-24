@@ -24,10 +24,14 @@
                tooltip="${row.selected ? 'Show all templates' : null}">${row.name}</a>
           </j:otherwise>
         </j:choose>
-        <div class="jenkins-item-list__item__description jenkins-details">
-          <span class="jenkins-details__item">${score.current} of recent attempts succeeded</span>
-          <span class="jenkins-details__item">${score.overall} overall</span>
-          <span class="jenkins-details__item">${score.numSamples} attempts</span>
+        <div class="jenkins-item-list__item__description">
+          <div class="jenkins-details">
+            <span class="jenkins-details__item">${score.current} of recent attempts succeeded</span>
+            <div class="jenkins-details__separator">•</div>
+            <span class="jenkins-details__item">${score.overall} overall</span>
+            <div class="jenkins-details__separator">•</div>
+            <span class="jenkins-details__item">${score.numSamples} attempts</span>
+          </div>
         </div>
       </div>
     </div>

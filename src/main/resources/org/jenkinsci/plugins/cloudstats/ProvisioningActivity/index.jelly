@@ -43,12 +43,15 @@
                 <!-- not core's label class: that covers the row, for a link, and would swallow clicks on the
                      links below -->
                 <span class="cloud-stats-label">${execution.label}</span>
-                <div class="jenkins-item-list__item__description jenkins-details">
-                  <span class="jenkins-details__item" tooltip="${execution.startedTime}">${activity.phaseStarted(execution)}</span>
-                  <j:set var="duration" value="${activity.phaseDurationText(execution)}"/>
-                  <j:if test="${duration != null}">
-                    <span class="jenkins-details__item">${duration}</span>
-                  </j:if>
+                <div class="jenkins-item-list__item__description">
+                  <div class="jenkins-details">
+                    <span class="jenkins-details__item" tooltip="${execution.startedTime}">${activity.phaseStarted(execution)}</span>
+                    <j:set var="duration" value="${activity.phaseDurationText(execution)}"/>
+                    <j:if test="${duration != null}">
+                      <div class="jenkins-details__separator">•</div>
+                      <span class="jenkins-details__item">${duration}</span>
+                    </j:if>
+                  </div>
                 </div>
                 <j:forEach var="attachment" items="${execution.attachments}">
                   <j:set var="color" value="${attachment.colorClass}"/>

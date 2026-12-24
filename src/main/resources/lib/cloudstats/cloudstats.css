@@ -133,29 +133,20 @@
   max-height: 24rem;
 }
 
-/* Code with a button to copy it, which shows on hover or keyboard focus */
+/* Code with a button to copy it, in a column of its own so that the code never runs beneath it */
 .cloud-stats-code {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border: var(--jenkins-border);
+  border-radius: var(--form-input-border-radius);
+  background: var(--button-background);
 }
 
 .cloud-stats-code__copy {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  opacity: 0;
-  background: var(--background);
-  transition: opacity var(--standard-transition);
-}
-
-.cloud-stats-code:hover .cloud-stats-code__copy,
-.cloud-stats-code__copy:focus-visible {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .cloud-stats-code__copy {
-    opacity: 1;
-  }
+  aspect-ratio: 1;
+  margin: 0.75rem;
+  padding-inline: 0;
 }
 
 .cloud-stats-trace__permalink {
@@ -186,8 +177,8 @@
   margin: 0;
   padding: 1rem;
   overflow: auto;
-  border-radius: var(--form-input-border-radius);
-  background: var(--button-background);
+  border: none;
+  background: transparent;
   font-size: var(--font-size-xs);
   white-space: pre;
 }
