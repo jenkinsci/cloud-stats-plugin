@@ -23,8 +23,8 @@
         <j:if test="${showFilters}">
           <div class="jenkins-tabs cloud-stats-attempts__filters" role="group" aria-label="Filter the attempts">
             <j:forEach var="f" items="${acts.filters}">
-              <a href="?attempts=${f.key}" class="jenkins-tabs__tab${f.all ? ' jenkins-tabs__tab--selected' : ''}"
-                 data-filter="${f.key}">
+              <a href="?attempts=${f.name}" class="jenkins-tabs__tab${f.all ? ' jenkins-tabs__tab--selected' : ''}"
+                 data-filter="${f.name}">
                 <span class="jenkins-tabs__label" data-label="${f.label}">${f.label}</span>
                 <j:if test="${!f.all and f.count > 0}">
                   <span class="jenkins-badge">${f.count}</span>

@@ -72,18 +72,18 @@ public final class ActivityList {
 
     /** A filter tab: what it matches, its label and how many attempts it matches. */
     public static final class Filter {
-        private final String key;
+        private final String name;
         private final String label;
         private final int count;
 
-        private Filter(String key, String label, int count) {
-            this.key = key;
+        private Filter(String name, String label, int count) {
+            this.name = name;
             this.label = label;
             this.count = count;
         }
 
-        public String getKey() {
-            return key;
+        public String getName() {
+            return name;
         }
 
         public String getLabel() {
@@ -96,7 +96,7 @@ public final class ActivityList {
 
         /** All is selected until the script applies the filter in the query. */
         public boolean isAll() {
-            return "all".equals(key);
+            return "all".equals(name);
         }
     }
 
