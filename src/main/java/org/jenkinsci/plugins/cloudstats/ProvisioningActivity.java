@@ -29,14 +29,21 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.Util;
 import hudson.model.ModelObject;
 import java.io.Serializable;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.concurrent.GuardedBy;
+import net.jcip.annotations.GuardedBy;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
+import org.kohsuke.stapler.Ancestor;
+import org.kohsuke.stapler.Stapler;
+import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.export.Exported;
 import org.kohsuke.stapler.export.ExportedBean;
 
@@ -495,5 +502,211 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
     @Override
     public int hashCode() {
         return id.hashCode() * 31;
+    }
+
+    // view only: what the pages show of an attempt
+
+    /** What a filter tab matches: failed, warning, running or succeeded. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getKind() {
+        Status status = getStatus();
+        if (status == Status.FAIL) {
+            return "failed";
+        }
+        if (status == Status.WARN) {
+            return "warning";
+        }
+        return isInProgress() ? "running" : "succeeded";
+    }
+
+    /** Provisioning or launching, as the In progress card and filter count it, whatever the status. */
+    @Restricted(NoExternalUse.class) // view only
+    public boolean isInProgress() {
+        Phase phase = getCurrentPhase();
+        return phase == Phase.PROVISIONING || phase == Phase.LAUNCHING;
+    }
+
+    /** The filter tabs that show the attempt, separated by spaces: its kind, and running while in progress. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getFilters() {
+        String kind = getKind();
+        return isInProgress() && !"running".equals(kind) ? kind + " running" : kind;
+    }
+
+    /** Whether a filter tab shows the attempt: failed, warning or running. */
+    @Restricted(NoExternalUse.class) // view only
+    public boolean matches(@NonNull String filter) {
+        return switch (filter) {
+            case "failed" -> getStatus() == Status.FAIL;
+            case "warning" -> getStatus() == Status.WARN;
+            case "running" -> isInProgress();
+            default -> false;
+        };
+    }
+
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getKindIcon() {
+        return switch (getKind()) {
+            case "failed" -> "symbol-status-red";
+            case "warning" -> "symbol-status-yellow";
+            case "running" -> "symbol-status-blue-anime";
+            default -> "symbol-status-blue";
+        };
+    }
+
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getKindDescription() {
+        return switch (getKind()) {
+            case "failed" -> "Failed";
+            case "warning" -> isInProgress() ? "In progress with warnings" : "Succeeded with warnings";
+            case "running" -> "In progress";
+            default -> "Succeeded";
+        };
+    }
+
+    /** The name of the node, or the ID while it has none. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getLabel() {
+        String name = getName();
+        return name != null ? name : id.toString();
+    }
+
+    /**
+     * Where the attempt was: the template, after the cloud when the list mixes clouds.
+     *
+     * @return null when there is nothing to show.
+     */
+    @Restricted(NoExternalUse.class) // view only
+    public @CheckForNull String where(boolean showCloud) {
+        String where = showCloud ? id.getCloudName() : null;
+        String template = id.getTemplateName();
+        if (template != null) {
+            where = where == null ? template : where + " / " + template;
+        }
+        return where;
+    }
+
+    /** The time the attempt started, for a tooltip. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getStartedTime() {
+        return formatTime(getStarted());
+    }
+
+    /** How long ago the attempt started. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getStartedAgo() {
+        return Util.getTimeSpanString(System.currentTimeMillis() - getStartedTimestamp());
+    }
+
+    /** How long each phase took, or has taken so far, except the completion, which takes no time. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull List<String> getPhaseDurations() {
+        List<String> durations = new ArrayList<>();
+        for (Phase phase : Phase.values()) {
+            PhaseExecution execution = getPhaseExecution(phase);
+            if (execution == null || phase == Phase.COMPLETED) {
+                continue;
+            }
+            long duration = getDuration(execution);
+            durations.add(phaseLabel(phase) + " " + Util.getTimeSpanString(Math.abs(duration))
+                    + (duration < 0 ? " so far" : ""));
+        }
+        return durations;
+    }
+
+    /** The problems of every phase: the attachments that are not merely informative. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull List<PhaseExecutionAttachment> getProblems() {
+        List<PhaseExecutionAttachment> problems = new ArrayList<>();
+        for (PhaseExecution execution : getPhaseExecutions().values()) {
+            if (execution == null) {
+                continue;
+            }
+            for (PhaseExecutionAttachment attachment : execution.getAttachments()) {
+                if (attachment.getStatus() != Status.OK) {
+                    problems.add(attachment);
+                }
+            }
+        }
+        return problems;
+    }
+
+    /** The phases the attempt has entered, in order. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull List<PhaseExecution> getEnteredPhases() {
+        List<PhaseExecution> executions = new ArrayList<>();
+        for (Phase phase : Phase.values()) {
+            PhaseExecution execution = getPhaseExecution(phase);
+            if (execution != null) {
+                executions.add(execution);
+            }
+        }
+        return executions;
+    }
+
+    /** The phase's name as a label, such as Provisioning. */
+    @Restricted(NoExternalUse.class) // view only
+    public static @NonNull String phaseLabel(@NonNull Phase phase) {
+        String name = phase.name().toLowerCase(Locale.ENGLISH);
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /** The icon of a phase's status, animated while the phase lasts. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String phaseIcon(@NonNull PhaseExecution execution) {
+        String color = switch (execution.getStatus()) {
+            case OK -> "blue";
+            case WARN -> "yellow";
+            case FAIL -> "red";
+        };
+        return "symbol-status-" + color + (phaseDuration(execution) < 0 ? "-anime" : "");
+    }
+
+    /** When the phase started, or for the completion when it happened. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String phaseStarted(@NonNull PhaseExecution execution) {
+        boolean completed = execution.getPhase() == Phase.COMPLETED;
+        return (completed ? "At " : "Started ")
+                + Util.getTimeSpanString(System.currentTimeMillis() - execution.getStartedTimestamp()) + " ago";
+    }
+
+    /**
+     * How long the phase took, or has run so far.
+     *
+     * @return null for the completion, which takes no time.
+     */
+    @Restricted(NoExternalUse.class) // view only
+    public @CheckForNull String phaseDurationText(@NonNull PhaseExecution execution) {
+        if (execution.getPhase() == Phase.COMPLETED) {
+            return null;
+        }
+        long duration = phaseDuration(execution);
+        return (duration < 0 ? "Running for " : "Took ") + Util.getTimeSpanString(Math.abs(duration));
+    }
+
+    private long phaseDuration(@NonNull PhaseExecution execution) {
+        return execution.getPhase() == Phase.COMPLETED ? 0 : getDuration(execution);
+    }
+
+    /**
+     * The statistics page of the attempt's cloud.
+     *
+     * @return null when the cloud no longer exists.
+     */
+    @Restricted(NoExternalUse.class) // view only
+    public @CheckForNull String getCloudStatisticsUrl() {
+        return CloudAction.urlOf(id.getCloudName());
+    }
+
+    /** The URL this attempt is shown at: among the cloud's pages, or under Manage Jenkins. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getRequestUrl() {
+        StaplerRequest2 request = Stapler.getCurrentRequest2();
+        Ancestor ancestor = request == null ? null : request.findAncestor(this);
+        return ancestor == null ? "" : ancestor.getUrl();
+    }
+
+    /*package*/ static @NonNull String formatTime(@NonNull Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
     }
 }

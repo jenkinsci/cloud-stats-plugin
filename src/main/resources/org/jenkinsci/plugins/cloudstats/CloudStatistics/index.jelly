@@ -1,0 +1,25 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:cs="/lib/cloudstats">
+  <j:set var="activities" value="${it.activityList}"/>
+  <j:set var="clouds" value="${it.cloudRows}"/>
+  <l:settings-subpage permission="${it.requiredPermission}" width="wide">
+    <cs:summary activities="${activities}" health="${it.health}"/>
+
+    <j:if test="${!clouds.isEmpty()}">
+      <section class="jenkins-section">
+        <h2 class="jenkins-section__title">Clouds</h2>
+        <div class="jenkins-item-list">
+          <!-- each cloud opens its own statistics, while it exists -->
+          <j:forEach var="row" items="${clouds}">
+            <cs:health row="${row}"/>
+          </j:forEach>
+        </div>
+      </section>
+    </j:if>
+
+    <section class="jenkins-section" id="cloud-stats-attempts">
+      <h2 class="jenkins-section__title">Provisioning attempts</h2>
+      <cs:attempts activities="${activities}"/>
+    </section>
+  </l:settings-subpage>
+</j:jelly>

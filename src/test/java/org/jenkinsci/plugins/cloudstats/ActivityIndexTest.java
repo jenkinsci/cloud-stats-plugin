@@ -109,6 +109,67 @@ class ActivityIndexTest {
         assertThat(index.templateHealth("C", "c").getOverall().getPercentage(), equalTo(100F));
     }
 
+    @Test
+    void overallHealthIgnoresAttemptsInProgress() {
+        ProvisioningActivity failed = enter(
+                new ProvisioningActivity(new ProvisioningActivity.Id("A", "a")), ProvisioningActivity.Phase.COMPLETED);
+        failed.attach(
+                ProvisioningActivity.Phase.PROVISIONING,
+                new PhaseExecutionAttachment(ProvisioningActivity.Status.FAIL, "broken"));
+        ActivityIndex index = new ActivityIndex(Arrays.asList(
+                failed,
+                enter(
+                        new ProvisioningActivity(new ProvisioningActivity.Id("A", "a")),
+                        ProvisioningActivity.Phase.LAUNCHING),
+                new ProvisioningActivity(new ProvisioningActivity.Id("B", "b"))));
+        assertThat(index.health().getOverall().getPercentage(), equalTo(0F));
+    }
+
+    @Test
+    void cloudsAreListedLeastHealthyFirst() {
+        ProvisioningActivity failed = enter(
+                new ProvisioningActivity(new ProvisioningActivity.Id("Broken", "a")),
+                ProvisioningActivity.Phase.COMPLETED);
+        failed.attach(
+                ProvisioningActivity.Phase.PROVISIONING,
+                new PhaseExecutionAttachment(ProvisioningActivity.Status.FAIL, "broken"));
+        ActivityIndex index = new ActivityIndex(Arrays.asList(
+                enter(
+                        new ProvisioningActivity(new ProvisioningActivity.Id("Fine", "a")),
+                        ProvisioningActivity.Phase.COMPLETED),
+                failed,
+                enter(
+                        new ProvisioningActivity(new ProvisioningActivity.Id("Good", "a")),
+                        ProvisioningActivity.Phase.COMPLETED)));
+        assertThat(
+                index.cloudsWorstFirst().stream()
+                        .map(Map.Entry::getKey)
+                        .toList()
+                        .get(0),
+                equalTo("Broken"));
+    }
+
+    @Test
+    void inProgressCountsAndShowsAttemptsProvisioningOrLaunching() {
+        ProvisioningActivity launchingWithWarning = enter(
+                new ProvisioningActivity(new ProvisioningActivity.Id("A", "a")), ProvisioningActivity.Phase.LAUNCHING);
+        launchingWithWarning.attach(
+                ProvisioningActivity.Phase.PROVISIONING,
+                new PhaseExecutionAttachment(ProvisioningActivity.Status.WARN, "slow"));
+        ProvisioningActivity provisioning = new ProvisioningActivity(new ProvisioningActivity.Id("A", "a"));
+        ProvisioningActivity operating = enter(
+                new ProvisioningActivity(new ProvisioningActivity.Id("A", "a")), ProvisioningActivity.Phase.OPERATING);
+        ActivityList list = new ActivityList(Arrays.asList(launchingWithWarning, provisioning, operating));
+
+        assertThat(list.getInProgress(), equalTo(2));
+        assertThat(list.count("running"), equalTo(2));
+        assertThat(list.count("warning"), equalTo(1));
+        assertThat(launchingWithWarning.getFilters(), equalTo("warning running"));
+        assertThat(provisioning.getFilters(), equalTo("running"));
+        assertThat(operating.getFilters(), equalTo("succeeded"));
+        assertThat(launchingWithWarning.getKindDescription(), equalTo("In progress with warnings"));
+    }
+
     private ProvisioningActivity enter(ProvisioningActivity provisioningActivity, ProvisioningActivity.Phase p) {
         provisioningActivity.enterIfNotAlready(p);
         return provisioningActivity;

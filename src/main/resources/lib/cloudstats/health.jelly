@@ -1,0 +1,45 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+  <st:documentation>
+    A row of a list of clouds or templates: its health, and how many attempts succeeded.
+    <st:attribute name="row" use="required">The HealthRow.</st:attribute>
+  </st:documentation>
+  <j:set var="row" value="${attrs.row}"/>
+  <j:set var="score" value="${row.health}"/>
+  <!-- the selected row is the template whose statistics the page shows -->
+  <div class="jenkins-item-list__item${row.selected ? ' cloud-stats-health--selected' : ''}"
+       aria-current="${row.selected ? 'true' : null}">
+    <div class="jenkins-item-list__item__details">
+      <div class="cloud-stats-attempt__icon">
+        <l:icon class="${score.current.weather.iconClassName} icon-md" alt="${score.current.weather.score.toString()}"/>
+      </div>
+      <div class="jenkins-item-list__item__details__text">
+        <j:choose>
+          <j:when test="${row.href == null}">
+            <!-- not core's label class: that covers the row, for a link -->
+            <span class="cloud-stats-label">${row.name}</span>
+          </j:when>
+          <j:otherwise>
+            <a class="jenkins-item-list__item__label" href="${row.href}"
+               tooltip="${row.selected ? 'Show all templates' : null}">${row.name}</a>
+          </j:otherwise>
+        </j:choose>
+        <div class="jenkins-item-list__item__description">
+          <div class="jenkins-details">
+            <span class="jenkins-details__item">${score.current} of recent attempts succeeded</span>
+            <div class="jenkins-details__separator">•</div>
+            <span class="jenkins-details__item">${score.overall} overall</span>
+            <div class="jenkins-details__separator">•</div>
+            <span class="jenkins-details__item">${score.numSamples} attempts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- a chevron to show that the row opens a page; a cross on the selected one, which shows all again -->
+    <j:if test="${row.href != null}">
+      <div class="jenkins-item-list__item__actions cloud-stats-attempt__chevron">
+        <l:icon src="${row.selected ? 'symbol-close' : 'symbol-chevron-forward'}"/>
+      </div>
+    </j:if>
+  </div>
+</j:jelly>

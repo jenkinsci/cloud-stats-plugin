@@ -1,0 +1,26 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:d="jelly:define">
+  <st:documentation>
+    The layout of an attempt's pages: among the cloud's pages when reached from its tab, under Manage Jenkins
+    otherwise.
+    <st:attribute name="title" use="required">The page's heading.</st:attribute>
+  </st:documentation>
+  <j:invokeStatic var="action" className="org.jenkinsci.plugins.cloudstats.CloudAction" method="ofRequest"/>
+  <j:choose>
+    <j:when test="${action != null}">
+      <l:cloud-subpage cloud="${action.cloud}">
+        <st:adjunct includes="lib.cloudstats.cloudstats"/>
+        <l:app-bar title="${attrs.title}" headingLevel="h2"/>
+        <d:invokeBody/>
+      </l:cloud-subpage>
+    </j:when>
+    <j:otherwise>
+      <j:invokeStatic var="stats" className="org.jenkinsci.plugins.cloudstats.CloudStatistics" method="get"/>
+      <l:settings-subpage managementLink="${stats}" permission="${stats.requiredPermission}"
+                          description="" title="${attrs.title}">
+        <st:adjunct includes="lib.cloudstats.cloudstats"/>
+        <d:invokeBody/>
+      </l:settings-subpage>
+    </j:otherwise>
+  </j:choose>
+</j:jelly>

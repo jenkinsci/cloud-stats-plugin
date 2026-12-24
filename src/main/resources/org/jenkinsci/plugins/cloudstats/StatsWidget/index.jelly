@@ -1,0 +1,36 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+  <j:if test="${it.displayed}">
+    <st:adjunct includes="lib.cloudstats.widget"/>
+    <l:pane id="cloudstats" width="2" title="&lt;a href='${rootURL}/manage/cloud-stats/'&gt;Cloud Statistics&lt;/a&gt;">
+      <j:forEach var="row" items="${it.rows}">
+        <tr>
+          <j:choose>
+            <!-- a template, under its cloud -->
+            <j:when test="${row.template}">
+              <td/>
+              <td>
+                <l:icon class="${row.score.weather.iconClassName} icon-sm" alt="${row.score.weather.score.toString()}"/>
+                <st:nbsp/>
+                ${row.name}
+              </td>
+            </j:when>
+            <j:otherwise>
+              <td colspan="2">
+                <l:icon class="${row.score.weather.iconClassName} icon-sm" alt="${row.score.weather.score.toString()}"/>
+                <st:nbsp/>
+                <j:choose>
+                  <j:when test="${row.url != null}">
+                    <a href="${rootURL}/${row.url}">${row.name}</a>
+                  </j:when>
+                  <j:otherwise>${row.name}</j:otherwise>
+                </j:choose>
+              </td>
+            </j:otherwise>
+          </j:choose>
+          <td>${row.score}</td>
+        </tr>
+      </j:forEach>
+    </l:pane>
+  </j:if>
+</j:jelly>
