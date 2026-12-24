@@ -28,11 +28,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.Util;
 import hudson.model.ModelObject;
-import hudson.slaves.Cloud;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -40,7 +38,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import jenkins.model.Jenkins;
 import net.jcip.annotations.GuardedBy;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
@@ -539,7 +536,12 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
     /** Whether a filter tab shows the attempt: failed, warning or running. */
     @Restricted(NoExternalUse.class) // view only
     public boolean matches(@NonNull String filter) {
-        return Arrays.asList(getFilters().split(" ")).contains(filter);
+        return switch (filter) {
+            case "failed" -> getStatus() == Status.FAIL;
+            case "warning" -> getStatus() == Status.WARN;
+            case "running" -> isInProgress();
+            default -> false;
+        };
     }
 
     @Restricted(NoExternalUse.class) // view only
@@ -693,8 +695,7 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
      */
     @Restricted(NoExternalUse.class) // view only
     public @CheckForNull String getCloudStatisticsUrl() {
-        Cloud cloud = Jenkins.get().getCloud(id.getCloudName());
-        return cloud == null ? null : "manage/" + cloud.getUrl() + "cloud-stats/";
+        return CloudAction.urlOf(id.getCloudName());
     }
 
     /** The URL this attempt is shown at: among the cloud's pages, or under Manage Jenkins. */
@@ -703,22 +704,6 @@ public final class ProvisioningActivity implements ModelObject, Comparable<Provi
         StaplerRequest2 request = Stapler.getCurrentRequest2();
         Ancestor ancestor = request == null ? null : request.findAncestor(this);
         return ancestor == null ? "" : ancestor.getUrl();
-    }
-
-    /** The cloud's tab the page is among, when it was reached from there. */
-    @Restricted(NoExternalUse.class) // view only
-    public @CheckForNull CloudAction getCloudAction() {
-        return findCloudAction();
-    }
-
-    @Restricted(NoExternalUse.class) // view only
-    public @NonNull CloudStatistics getCloudStatistics() {
-        return CloudStatistics.get();
-    }
-
-    /*package*/ static @CheckForNull CloudAction findCloudAction() {
-        StaplerRequest2 request = Stapler.getCurrentRequest2();
-        return request == null ? null : request.findAncestorObject(CloudAction.class);
     }
 
     /*package*/ static @NonNull String formatTime(@NonNull Date date) {

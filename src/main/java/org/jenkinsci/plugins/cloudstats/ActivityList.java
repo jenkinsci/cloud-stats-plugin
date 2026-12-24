@@ -114,9 +114,7 @@ public final class ActivityList {
     }
 
     public int getFailed() {
-        return (int) activities.stream()
-                .filter(a -> a.getStatus() == ProvisioningActivity.Status.FAIL)
-                .count();
+        return count("failed");
     }
 
     /** Provisioning or launching. */

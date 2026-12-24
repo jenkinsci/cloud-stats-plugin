@@ -34,6 +34,9 @@ import org.kohsuke.accmod.restrictions.NoExternalUse;
 @Restricted(NoExternalUse.class) // view only
 public final class HealthRow {
 
+    /** The name of the attempts that have no template, among those of templates. */
+    /*package*/ static final String NO_TEMPLATE = "No template";
+
     private final @CheckForNull String name;
     private final @NonNull Health health;
     private final @CheckForNull String href;
@@ -68,7 +71,7 @@ public final class HealthRow {
     }
 
     /** The query that shows only the template's statistics. */
-    /*package*/ static @NonNull String templateQuery(@CheckForNull String template) {
-        return "template=" + (template == null ? "" : URLEncoder.encode(template, StandardCharsets.UTF_8));
+    /*package*/ static @NonNull String templateQuery(@NonNull String template) {
+        return "template=" + URLEncoder.encode(template, StandardCharsets.UTF_8);
     }
 }

@@ -106,17 +106,6 @@ public class PhaseExecutionAttachment implements Action, Serializable {
         return this instanceof ExceptionAttachment;
     }
 
-    /** The cloud's tab the page is among, when it was reached from there. */
-    @Restricted(NoExternalUse.class) // view only
-    public @CheckForNull CloudAction getCloudAction() {
-        return ProvisioningActivity.findCloudAction();
-    }
-
-    @Restricted(NoExternalUse.class) // view only
-    public @NonNull CloudStatistics getCloudStatistics() {
-        return CloudStatistics.get();
-    }
-
     @ExportedBean
     public static final class ExceptionAttachment extends PhaseExecutionAttachment {
 

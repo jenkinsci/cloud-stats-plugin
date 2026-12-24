@@ -115,12 +115,6 @@ public final class PhaseExecution implements ModelObject {
         return getPhase().name().toLowerCase(Locale.ENGLISH);
     }
 
-    /** The phase's name as a label, such as Provisioning. */
-    @Restricted(NoExternalUse.class) // view only
-    public @NonNull String getLabel() {
-        return ProvisioningActivity.phaseLabel(getPhase());
-    }
-
     @Restricted(NoExternalUse.class) // view only
     public boolean isCompleted() {
         return getPhase() == ProvisioningActivity.Phase.COMPLETED;
@@ -138,9 +132,7 @@ public final class PhaseExecution implements ModelObject {
 
     @Override
     public @NonNull String getDisplayName() {
-        // as the phase is named on its activity's page
-        String name = phase.name().toLowerCase(Locale.ENGLISH);
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        return ProvisioningActivity.phaseLabel(phase);
     }
 
     /**
@@ -153,7 +145,7 @@ public final class PhaseExecution implements ModelObject {
         Jenkins.get().checkPermission(CloudStatistics.get().getRequiredPermission());
         Ancestor activity = req.findAncestor(ProvisioningActivity.class);
         String url = activity == null ? ".." : activity.getUrl();
-        rsp.sendRedirect2(url + "/#" + phase.name().toLowerCase(Locale.ENGLISH));
+        rsp.sendRedirect2(url + "/#" + getAnchor());
     }
 
     /**

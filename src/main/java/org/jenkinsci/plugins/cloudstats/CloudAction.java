@@ -39,6 +39,7 @@ import jenkins.model.TransientActionFactory;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.Stapler;
+import org.kohsuke.stapler.StaplerProxy;
 import org.kohsuke.stapler.StaplerRequest2;
 
 /**
@@ -47,7 +48,10 @@ import org.kohsuke.stapler.StaplerRequest2;
  * @author ogondza.
  */
 @Restricted(NoExternalUse.class)
-public class CloudAction extends Tab {
+public class CloudAction extends Tab implements StaplerProxy {
+
+    /** The tab's URL name, below its cloud's URL. */
+    /*package*/ static final String URL_NAME = "cloud-stats";
 
     public final Cloud cloud;
 
@@ -60,6 +64,12 @@ public class CloudAction extends Tab {
         return CloudStatistics.get();
     }
 
+    @Override
+    public Object getTarget() {
+        Jenkins.get().checkPermission(getCloudStatistics().getRequiredPermission());
+        return this;
+    }
+
     /**
      * An activity of this cloud, so that its pages are among the cloud's.
      *
@@ -67,16 +77,36 @@ public class CloudAction extends Tab {
      */
     @Restricted(NoExternalUse.class) // Stapler only
     public @CheckForNull ProvisioningActivity getActivity(@NonNull String hashString) {
-        CloudStatistics stats = getCloudStatistics();
-        Jenkins.get().checkPermission(stats.getRequiredPermission());
-        ProvisioningActivity activity = stats.getActivity(hashString);
+        ProvisioningActivity activity = getCloudStatistics().getActivity(hashString);
         return activity != null && activity.getId().getCloudName().equals(cloud.name) ? activity : null;
     }
 
     /** The URL of this tab, below the root, for links to the cloud's attempts. */
     @Restricted(NoExternalUse.class) // view only
     public @NonNull String getBase() {
-        return "manage/" + cloud.getUrl() + getUrlName() + "/";
+        return urlOf(cloud);
+    }
+
+    /** The URL of a cloud's statistics, below the root. */
+    /*package*/ static @NonNull String urlOf(@NonNull Cloud cloud) {
+        return "manage/" + cloud.getUrl() + URL_NAME + "/";
+    }
+
+    /**
+     * The URL of a cloud's statistics, below the root.
+     *
+     * @return null when there is no such cloud.
+     */
+    /*package*/ static @CheckForNull String urlOf(@NonNull String cloudName) {
+        Cloud cloud = Jenkins.get().getCloud(cloudName);
+        return cloud == null ? null : urlOf(cloud);
+    }
+
+    /** The cloud's tab that the current page is among, when it was reached from there. */
+    @Restricted(NoExternalUse.class) // view only
+    public static @CheckForNull CloudAction ofRequest() {
+        StaplerRequest2 request = Stapler.getCurrentRequest2();
+        return request == null ? null : request.findAncestorObject(CloudAction.class);
     }
 
     /** All the cloud's attempts. */
@@ -148,7 +178,8 @@ public class CloudAction extends Tab {
         }
 
         /**
-         * The templates, the least healthy first; each opens its own statistics, the one shown the cloud's.
+         * The templates, the least healthy first; each opens its own statistics, the one shown the cloud's. The
+         * attempts that have no template are a row of their own, which opens nothing.
          *
          * @return empty when the cloud reports no templates.
          */
@@ -158,10 +189,14 @@ public class CloudAction extends Tab {
                 return rows;
             }
             List<Map.Entry<String, Health>> entries = new ArrayList<>(templates.entrySet());
-            entries.sort(Map.Entry.comparingByValue((a, b) -> a.getCurrent().compareTo(b.getCurrent())));
+            entries.sort(ActivityIndex.WORST_FIRST);
             for (Map.Entry<String, Health> e : entries) {
                 String t = e.getKey();
-                boolean selected = t == null ? template == null : t.equals(template);
+                if (t == null) {
+                    rows.add(new HealthRow(HealthRow.NO_TEMPLATE, e.getValue(), null, false));
+                    continue;
+                }
+                boolean selected = t.equals(template);
                 rows.add(new HealthRow(t, e.getValue(), selected ? "." : "?" + HealthRow.templateQuery(t), selected));
             }
             return rows;
@@ -183,7 +218,7 @@ public class CloudAction extends Tab {
     @CheckForNull
     @Override
     public String getUrlName() {
-        return "cloud-stats";
+        return URL_NAME;
     }
 
     @Extension

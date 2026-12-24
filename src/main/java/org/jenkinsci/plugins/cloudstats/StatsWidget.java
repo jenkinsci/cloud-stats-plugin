@@ -23,9 +23,8 @@
  */
 package org.jenkinsci.plugins.cloudstats;
 
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import hudson.Extension;
-import hudson.model.Actionable;
-import hudson.slaves.Cloud;
 import hudson.widgets.Widget;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,20 +51,18 @@ public class StatsWidget extends Widget {
     /** Each cloud's row, followed by those of its templates. */
     @Restricted(NoExternalUse.class) // view only
     public List<Row> getRows() {
-        // Cloud views were introduced in core when Cloud became Actionable. Link to the page only if core serves one.
-        boolean cloudViews = Actionable.class.isAssignableFrom(Cloud.class);
-        Jenkins j = Jenkins.get();
         ActivityIndex index = CloudStatistics.get().getIndex();
         List<Row> rows = new ArrayList<>();
         for (Map.Entry<String, Map<String, Health>> e : index.healthByTemplate().entrySet()) {
             String cloudName = e.getKey();
-            boolean linked = cloudViews && j.getCloud(cloudName) != null;
-            rows.add(new Row(cloudName, index.cloudHealth(cloudName).getCurrent(), linked, false));
+            rows.add(
+                    new Row(cloudName, index.cloudHealth(cloudName).getCurrent(), CloudAction.urlOf(cloudName), false));
             Map<String, Health> templates = e.getValue();
             // If the only template is the fake one there is no reason to report it as it represents the cloud
             if (!templates.keySet().equals(Collections.singleton(null))) {
                 for (Map.Entry<String, Health> t : templates.entrySet()) {
-                    rows.add(new Row(t.getKey(), t.getValue().getCurrent(), false, true));
+                    String name = t.getKey() == null ? HealthRow.NO_TEMPLATE : t.getKey();
+                    rows.add(new Row(name, t.getValue().getCurrent(), null, true));
                 }
             }
         }
@@ -77,13 +74,13 @@ public class StatsWidget extends Widget {
     public static final class Row {
         private final String name;
         private final Health.Report score;
-        private final boolean linked;
+        private final @CheckForNull String url;
         private final boolean template;
 
-        private Row(String name, Health.Report score, boolean linked, boolean template) {
+        private Row(String name, Health.Report score, @CheckForNull String url, boolean template) {
             this.name = name;
             this.score = score;
-            this.linked = linked;
+            this.url = url;
             this.template = template;
         }
 
@@ -95,9 +92,9 @@ public class StatsWidget extends Widget {
             return score;
         }
 
-        /** Whether the name links to the cloud's page. */
-        public boolean isLinked() {
-            return linked;
+        /** The cloud's statistics, below the root, or null when the name links nowhere. */
+        public @CheckForNull String getUrl() {
+            return url;
         }
 
         public boolean isTemplate() {

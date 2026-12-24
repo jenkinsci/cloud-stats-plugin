@@ -1,7 +1,7 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
   <j:if test="${it.displayed}">
-    <style>#cloudstats { margin-bottom: 20px; }</style>
+    <st:adjunct includes="lib.cloudstats.widget"/>
     <l:pane id="cloudstats" width="2" title="&lt;a href='${rootURL}/manage/cloud-stats/'&gt;Cloud Statistics&lt;/a&gt;">
       <j:forEach var="row" items="${it.rows}">
         <tr>
@@ -20,8 +20,8 @@
                 <l:icon class="${row.score.weather.iconClassName} icon-sm" alt="${row.score.weather.score.toString()}"/>
                 <st:nbsp/>
                 <j:choose>
-                  <j:when test="${row.linked}">
-                    <a href="${rootURL}/manage/cloud/${row.name}/">${row.name}</a>
+                  <j:when test="${row.url != null}">
+                    <a href="${rootURL}/${row.url}">${row.name}</a>
                   </j:when>
                   <j:otherwise>${row.name}</j:otherwise>
                 </j:choose>

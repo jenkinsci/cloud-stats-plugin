@@ -2,7 +2,7 @@
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:cs="/lib/cloudstats">
   <j:set var="activity" value="${it}"/>
   <j:set var="activityUrl" value="${activity.requestUrl}"/>
-  <cs:page action="${activity.cloudAction}" stats="${activity.cloudStatistics}" title="${activity.label}">
+  <cs:page title="${activity.label}">
     <div class="jenkins-details jenkins-!-margin-bottom-3">
       <!-- the cloud and template as chips, the cloud's linking to its statistics while it exists -->
       <j:set var="cloudStats" value="${activity.cloudStatisticsUrl}"/>
@@ -42,7 +42,7 @@
               <div class="jenkins-item-list__item__details__text">
                 <!-- not core's label class: that covers the row, for a link, and would swallow clicks on the
                      links below -->
-                <span class="cloud-stats-label">${execution.label}</span>
+                <span class="cloud-stats-label">${execution.displayName}</span>
                 <div class="jenkins-item-list__item__description">
                   <div class="jenkins-details">
                     <span class="jenkins-details__item" tooltip="${execution.startedTime}">${activity.phaseStarted(execution)}</span>

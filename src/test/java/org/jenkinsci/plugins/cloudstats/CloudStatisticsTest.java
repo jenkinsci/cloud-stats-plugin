@@ -499,6 +499,7 @@ class CloudStatisticsTest {
         CloudStatistics cs = CloudStatistics.get();
         ProvisioningListener provisioningListener = ProvisioningListener.get();
 
+        j.jenkins.clouds.add(new TestCloud("cloud"));
         Id pid = new Id("cloud", "template");
         ProvisioningActivity pa = provisioningListener.onStarted(pid);
         cs.attach(pa, PROVISIONING, new ExceptionAttachment(WARN, new Error("WARNmsg")));
@@ -516,12 +517,73 @@ class CloudStatisticsTest {
         String url = cs.getUrl(pa, phaseExecution, phaseExecution.getAttachment("exception"))
                 .substring(1);
 
-        JenkinsRule.WebClient adminWc = j.createWebClient().login("boss", "boss");
-        adminWc.goTo(url);
+        String tab = "manage/cloud/cloud/cloud-stats/";
+        String activity = tab + "activity/" + pid.getFingerprint() + "/";
+        List<String> urls = List.of(
+                url,
+                tab,
+                activity,
+                activity + "phase/PROVISIONING/" + phaseExecution.getUrlName(phaseExecution.getAttachment("exception"))
+                        + "/");
 
+        JenkinsRule.WebClient adminWc = j.createWebClient().login("boss", "boss");
         JenkinsRule.WebClient userWc = j.createWebClient().login("user", "user");
         userWc.setThrowExceptionOnFailingStatusCode(false);
-        assertEquals(403, userWc.goTo(url).getWebResponse().getStatusCode());
+        for (String u : urls) {
+            adminWc.goTo(u);
+            assertEquals(403, userWc.goTo(u).getWebResponse().getStatusCode(), u);
+        }
+    }
+
+    @Test
+    void namesAndMessagesAreEscaped() throws Exception {
+        String cloudName = "<i>cloud\"</i>";
+        String templateName = "<script>alert(\"template\")</script>";
+        String message = "<img src=x onerror=\"alert(1)\">";
+        TestCloud cloud = new TestCloud(cloudName);
+        j.jenkins.clouds.add(cloud);
+        CloudStatistics cs = CloudStatistics.get();
+        ProvisioningActivity pa = ProvisioningListener.get().onStarted(new Id(cloudName, templateName));
+        cs.attach(pa, PROVISIONING, new PhaseExecutionAttachment(WARN, message));
+        cs.attach(pa, PROVISIONING, new ExceptionAttachment(FAIL, new Error(message)));
+        ProvisioningListener.get().onStarted(new Id(cloudName, "other"));
+
+        JenkinsRule.WebClient wc = j.createWebClient();
+        String tab = CloudAction.urlOf(cloud);
+        String activity = tab + "activity/" + pa.getId().getFingerprint() + "/";
+        PhaseExecution phase = pa.getPhaseExecution(PROVISIONING);
+        String exception = activity + "phase/PROVISIONING/"
+                + phase.getUrlName(
+                        phase.getAttachments(ExceptionAttachment.class).get(0)) + "/";
+        for (String page : List.of("", "cloud-stats/", tab, activity, exception)) {
+            String content = wc.goTo(page).getWebResponse().getContentAsString();
+            for (String raw : List.of(cloudName, templateName, message)) {
+                assertThat(page, content, not(containsString(raw)));
+            }
+        }
+        String tabContent = wc.goTo(tab).getWebResponse().getContentAsString();
+        assertThat(tabContent, containsString("&lt;script"));
+        assertThat(tabContent, containsString("&lt;img src=x"));
+    }
+
+    @Test
+    void attemptsWithoutTemplateAreARowThatOpensNothing() {
+        TestCloud cloud = new TestCloud("mixed");
+        j.jenkins.clouds.add(cloud);
+        ProvisioningListener.get().onStarted(new Id("mixed", null));
+        ProvisioningListener.get().onStarted(new Id("mixed", "named"));
+
+        List<HealthRow> rows = new CloudAction(cloud).getView().getTemplates();
+        assertEquals(2, rows.size());
+        for (HealthRow row : rows) {
+            assertFalse(row.isSelected(), row.getName());
+            if ("named".equals(row.getName())) {
+                assertEquals("?template=named", row.getHref());
+            } else {
+                assertEquals("No template", row.getName());
+                assertNull(row.getHref());
+            }
+        }
     }
 
     @Test

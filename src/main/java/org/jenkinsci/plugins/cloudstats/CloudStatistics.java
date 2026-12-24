@@ -311,8 +311,8 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
         StaplerRequest2 request = Stapler.getCurrentRequest2();
         String root = request == null ? "" : request.getContextPath();
         for (Map.Entry<String, Health> e : getIndex().cloudsWorstFirst()) {
-            Cloud c = Jenkins.get().getCloud(e.getKey());
-            String href = c == null ? null : root + "/manage/" + c.getUrl() + "cloud-stats/";
+            String url = CloudAction.urlOf(e.getKey());
+            String href = url == null ? null : root + "/" + url;
             rows.add(new HealthRow(e.getKey(), e.getValue(), href, false));
         }
         return rows;
@@ -350,7 +350,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
             return null;
         }
 
-        StringBuilder url = new StringBuilder("/manage/cloud-stats/");
+        StringBuilder url = new StringBuilder("/manage/").append(getUrlName()).append('/');
         url.append("activity/").append(activity.getId().getFingerprint()).append('/');
         url.append("phase/").append(phaseExecution.getPhase().toString()).append('/');
         url.append(phaseExecution.getUrlName(attachment)).append('/');

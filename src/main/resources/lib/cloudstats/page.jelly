@@ -3,11 +3,9 @@
   <st:documentation>
     The layout of an attempt's pages: among the cloud's pages when reached from its tab, under Manage Jenkins
     otherwise.
-    <st:attribute name="action">The cloud's tab the page was reached from, or null.</st:attribute>
     <st:attribute name="title" use="required">The page's heading.</st:attribute>
-    <st:attribute name="stats" use="required">The CloudStatistics, for the page under Manage Jenkins.</st:attribute>
   </st:documentation>
-  <j:set var="action" value="${attrs.action}"/>
+  <j:invokeStatic var="action" className="org.jenkinsci.plugins.cloudstats.CloudAction" method="ofRequest"/>
   <j:choose>
     <j:when test="${action != null}">
       <l:cloud-subpage cloud="${action.cloud}">
@@ -17,7 +15,8 @@
       </l:cloud-subpage>
     </j:when>
     <j:otherwise>
-      <l:settings-subpage managementLink="${attrs.stats}" permission="${attrs.stats.requiredPermission}"
+      <j:invokeStatic var="stats" className="org.jenkinsci.plugins.cloudstats.CloudStatistics" method="get"/>
+      <l:settings-subpage managementLink="${stats}" permission="${stats.requiredPermission}"
                           description="" title="${attrs.title}">
         <st:adjunct includes="lib.cloudstats.cloudstats"/>
         <d:invokeBody/>
