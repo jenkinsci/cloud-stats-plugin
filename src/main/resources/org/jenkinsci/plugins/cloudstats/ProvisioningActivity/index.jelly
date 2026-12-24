@@ -64,9 +64,8 @@
                           <l:icon src="symbol-chevron-forward" class="cloud-stats-trace__chevron"/>
                           <span class="cloud-stats-trace__message">${attachment.title}</span>
                         </summary>
+                        <j:set var="traceUrl" value="${activityUrl}/phase/${execution.phase}/${urlName}/"/>
                         <st:include it="${attachment}" page="_index"/>
-                        <a class="cloud-stats-trace__permalink"
-                           href="${activityUrl}/phase/${execution.phase}/${urlName}/">Open in a page of its own</a>
                       </details>
                     </j:when>
                     <j:when test="${urlName != null}">

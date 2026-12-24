@@ -143,16 +143,24 @@
   background: var(--button-background);
 }
 
-.cloud-stats-code__copy {
+.cloud-stats-code__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jenkins-border-width);
+  padding: 0.75rem;
+}
+
+.cloud-stats-code__controls [data-message-insecure] {
+  display: contents;
+}
+
+.cloud-stats-code__controls .jenkins-button {
   aspect-ratio: 1;
-  margin: 0.75rem;
   padding-inline: 0;
 }
 
-.cloud-stats-trace__permalink {
-  display: inline-block;
-  margin-top: 0.375rem;
-  font-size: var(--font-size-xs);
+.cloud-stats-code__controls .jenkins-button:not(:hover, :active, :focus-visible) {
+  --text-color: var(--text-color-secondary);
 }
 
 .cloud-stats-chip {
