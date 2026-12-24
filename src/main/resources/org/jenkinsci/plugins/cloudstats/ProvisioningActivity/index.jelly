@@ -1,0 +1,87 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:cs="/lib/cloudstats">
+  <j:set var="activity" value="${it}"/>
+  <j:set var="activityUrl" value="${activity.requestUrl}"/>
+  <cs:page action="${activity.cloudAction}" stats="${activity.cloudStatistics}" title="${activity.label}">
+    <div class="jenkins-details jenkins-!-margin-bottom-3">
+      <!-- the cloud and template as chips, the cloud's linking to its statistics while it exists -->
+      <j:set var="cloudStats" value="${activity.cloudStatisticsUrl}"/>
+      <j:choose>
+        <j:when test="${cloudStats == null}">
+          <span class="jenkins-badge cloud-stats-chip">
+            <l:icon src="symbol-cloud"/>
+            ${activity.id.cloudName}
+          </span>
+        </j:when>
+        <j:otherwise>
+          <a class="jenkins-badge cloud-stats-chip" href="${rootURL}/${cloudStats}">
+            <l:icon src="symbol-cloud"/>
+            ${activity.id.cloudName}
+          </a>
+        </j:otherwise>
+      </j:choose>
+      <j:if test="${activity.id.templateName != null}">
+        <span class="jenkins-badge cloud-stats-chip">
+          <l:icon src="symbol-details"/>
+          ${activity.id.templateName}
+        </span>
+      </j:if>
+      <span class="jenkins-details__item" tooltip="${activity.startedTime}">Started ${activity.startedAgo} ago</span>
+    </div>
+
+    <section class="jenkins-section">
+      <h2 class="jenkins-section__title">Phases</h2>
+      <div class="jenkins-item-list">
+        <j:forEach var="execution" items="${activity.enteredPhases}">
+          <!-- an anchor for the phase's URL, which leads here -->
+          <div class="jenkins-item-list__item cloud-stats-attempt" id="${execution.anchor}">
+            <div class="jenkins-item-list__item__details">
+              <div class="cloud-stats-attempt__icon">
+                <l:icon src="${activity.phaseIcon(execution)}" alt="${execution.status.name()}"/>
+              </div>
+              <div class="jenkins-item-list__item__details__text">
+                <!-- not core's label class: that covers the row, for a link, and would swallow clicks on the
+                     links below -->
+                <span class="cloud-stats-label">${execution.label}</span>
+                <div class="jenkins-item-list__item__description jenkins-details">
+                  <span class="jenkins-details__item" tooltip="${execution.startedTime}">${activity.phaseStarted(execution)}</span>
+                  <j:set var="duration" value="${activity.phaseDurationText(execution)}"/>
+                  <j:if test="${duration != null}">
+                    <span class="jenkins-details__item">${duration}</span>
+                  </j:if>
+                </div>
+                <j:forEach var="attachment" items="${execution.attachments}">
+                  <j:set var="color" value="${attachment.colorClass}"/>
+                  <j:set var="urlName" value="${execution.getUrlName(attachment)}"/>
+                  <j:choose>
+                    <j:when test="${attachment.exception}">
+                      <!-- the message, opening to the stack trace; the trace has a page of its own too -->
+                      <details class="cloud-stats-trace">
+                        <summary class="cloud-stats-trace__summary ${color}">
+                          <l:icon src="symbol-chevron-forward" class="cloud-stats-trace__chevron"/>
+                          <span class="cloud-stats-trace__message">${attachment.title}</span>
+                        </summary>
+                        <st:include it="${attachment}" page="_index"/>
+                        <a class="cloud-stats-trace__permalink"
+                           href="${activityUrl}/phase/${execution.phase}/${urlName}/">Open in a page of its own</a>
+                      </details>
+                    </j:when>
+                    <j:when test="${urlName != null}">
+                      <!-- what other plugins attach, on its own page -->
+                      <a class="cloud-stats-attempt__problem cloud-stats-attempt__link ${color}"
+                         href="${activityUrl}/phase/${execution.phase}/${urlName}/"
+                         tooltip="${attachment.title}">${attachment.title}</a>
+                    </j:when>
+                    <j:otherwise>
+                      <div class="cloud-stats-attempt__problem ${color}" tooltip="${attachment.title}">${attachment.title}</div>
+                    </j:otherwise>
+                  </j:choose>
+                </j:forEach>
+              </div>
+            </div>
+          </div>
+        </j:forEach>
+      </div>
+    </section>
+  </cs:page>
+</j:jelly>

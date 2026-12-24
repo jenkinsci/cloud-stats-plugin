@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:cs="/lib/cloudstats">
+  <!-- the whole message as the heading: the display name, cut short, is for the breadcrumb -->
+  <cs:page action="${it.cloudAction}" stats="${it.cloudStatistics}" title="${it.title}">
+    <st:include page="_index" optional="true"/>
+  </cs:page>
+</j:jelly>

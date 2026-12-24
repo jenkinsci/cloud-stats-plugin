@@ -33,6 +33,8 @@ import java.io.FileNotFoundException;
 import java.io.Serializable;
 import java.nio.file.NoSuchFileException;
 import org.jenkinsci.plugins.cloudstats.ProvisioningActivity.Status;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.export.Exported;
 import org.kohsuke.stapler.export.ExportedBean;
 
@@ -86,6 +88,33 @@ public class PhaseExecutionAttachment implements Action, Serializable {
     @Override
     public @CheckForNull String getUrlName() {
         return null;
+    }
+
+    /** The colour of the attachment's title: of an error, a warning or neither. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getColorClass() {
+        return switch (status) {
+            case FAIL -> "jenkins-!-error-color";
+            case WARN -> "jenkins-!-warning-color";
+            case OK -> "jenkins-!-text-color-secondary";
+        };
+    }
+
+    /** Whether it holds a stack trace, which the attempt's page shows inline. */
+    @Restricted(NoExternalUse.class) // view only
+    public boolean isException() {
+        return this instanceof ExceptionAttachment;
+    }
+
+    /** The cloud's tab the page is among, when it was reached from there. */
+    @Restricted(NoExternalUse.class) // view only
+    public @CheckForNull CloudAction getCloudAction() {
+        return ProvisioningActivity.findCloudAction();
+    }
+
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull CloudStatistics getCloudStatistics() {
+        return CloudStatistics.get();
     }
 
     @ExportedBean

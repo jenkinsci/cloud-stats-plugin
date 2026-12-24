@@ -103,6 +103,29 @@ public final class PhaseExecution implements ModelObject {
         return new Date(started);
     }
 
+    /** The time the phase started, for a tooltip. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getStartedTime() {
+        return ProvisioningActivity.formatTime(getStarted());
+    }
+
+    /** The phase's name in lower case: the anchor of its row on the attempt's page. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getAnchor() {
+        return getPhase().name().toLowerCase(Locale.ENGLISH);
+    }
+
+    /** The phase's name as a label, such as Provisioning. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull String getLabel() {
+        return ProvisioningActivity.phaseLabel(getPhase());
+    }
+
+    @Restricted(NoExternalUse.class) // view only
+    public boolean isCompleted() {
+        return getPhase() == ProvisioningActivity.Phase.COMPLETED;
+    }
+
     @Exported
     public long getStartedTimestamp() {
         return started;

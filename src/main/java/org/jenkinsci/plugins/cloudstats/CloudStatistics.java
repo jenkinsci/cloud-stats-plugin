@@ -65,7 +65,9 @@ import net.jcip.annotations.GuardedBy;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.DoNotUse;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
+import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerProxy;
+import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.export.Exported;
 import org.kohsuke.stapler.export.ExportedBean;
 
@@ -288,6 +290,32 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
 
     public ActivityIndex getIndex() {
         return new ActivityIndex(getActivities());
+    }
+
+    /** All the attempts, as the page lists and counts them. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull ActivityList getActivityList() {
+        return new ActivityList(getActivities());
+    }
+
+    /** The health of all the clouds together. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull Health getHealth() {
+        return new Health(getActivities());
+    }
+
+    /** The clouds, each opening its own statistics while it exists. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull List<HealthRow> getCloudRows() {
+        List<HealthRow> rows = new ArrayList<>();
+        StaplerRequest2 request = Stapler.getCurrentRequest2();
+        String root = request == null ? "" : request.getContextPath();
+        for (Map.Entry<String, Health> e : getIndex().healthByCloud().entrySet()) {
+            Cloud c = Jenkins.get().getCloud(e.getKey());
+            String href = c == null ? null : root + "/manage/" + c.getUrl() + "cloud-stats/";
+            rows.add(new HealthRow(e.getKey(), e.getValue(), href, false));
+        }
+        return rows;
     }
 
     @Restricted(NoExternalUse.class) // view only

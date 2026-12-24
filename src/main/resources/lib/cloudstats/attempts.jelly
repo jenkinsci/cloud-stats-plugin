@@ -1,0 +1,76 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+  <st:documentation>
+    A list of provisioning attempts, the most recent first, with tabs that filter it.
+    <st:attribute name="activities" use="required">The attempts, an ActivityList.</st:attribute>
+    <st:attribute name="base">
+      The URL, below the root, that the attempts' pages are under. manage/cloud-stats/ by default.
+    </st:attribute>
+    <st:attribute name="showCloud">Whether to show each attempt's cloud. True by default.</st:attribute>
+    <st:attribute name="filters">Whether to show the tabs that filter the list. True by default.</st:attribute>
+  </st:documentation>
+  <j:set var="acts" value="${attrs.activities}"/>
+  <j:set var="baseUrl" value="${attrs.base ?: 'manage/cloud-stats/'}"/>
+  <j:set var="showCloud" value="${attrs.showCloud != false}"/>
+  <j:set var="showFilters" value="${attrs.filters != false}"/>
+  <st:adjunct includes="lib.cloudstats.cloudstats"/>
+  <j:choose>
+    <j:when test="${acts.isEmpty()}">
+      <l:notice title="No provisioning attempts" icon="symbol-cloud"/>
+    </j:when>
+    <j:otherwise>
+      <div class="cloud-stats-attempts">
+        <j:if test="${showFilters}">
+          <div class="jenkins-tabs cloud-stats-attempts__filters" role="group" aria-label="Filter the attempts">
+            <j:forEach var="f" items="${acts.filters}">
+              <a href="?attempts=${f.key}" class="jenkins-tabs__tab${f.all ? ' jenkins-tabs__tab--selected' : ''}"
+                 data-filter="${f.key}">
+                <span class="jenkins-tabs__label" data-label="${f.label}">${f.label}</span>
+                <j:if test="${!f.all and f.count > 0}">
+                  <span class="jenkins-badge">${f.count}</span>
+                </j:if>
+              </a>
+            </j:forEach>
+          </div>
+        </j:if>
+        <div class="jenkins-item-list">
+          <j:forEach var="activity" items="${acts.newestFirst}">
+            <div class="jenkins-item-list__item cloud-stats-attempt" data-kind="${activity.kind}">
+              <div class="jenkins-item-list__item__details">
+                <div class="cloud-stats-attempt__icon" tooltip="${activity.kindDescription}">
+                  <l:icon src="${activity.kindIcon}" alt="${activity.kindDescription}"/>
+                </div>
+                <div class="jenkins-item-list__item__details__text">
+                  <a class="jenkins-item-list__item__label"
+                     href="${rootURL}/${baseUrl}activity/${activity.id.fingerprint}/">${activity.label}</a>
+                  <div class="jenkins-item-list__item__description jenkins-details">
+                    <j:set var="where" value="${activity.where(showCloud)}"/>
+                    <j:if test="${where != null}">
+                      <span class="jenkins-details__item">${where}</span>
+                    </j:if>
+                    <span class="jenkins-details__item" tooltip="${activity.startedTime}">Started ${activity.startedAgo} ago</span>
+                    <!-- how long each phase took, or has taken so far -->
+                    <j:forEach var="duration" items="${activity.phaseDurations}">
+                      <span class="jenkins-details__item">${duration}</span>
+                    </j:forEach>
+                  </div>
+                  <!-- the problems, one line each: the whole of each is in its tooltip and on the attempt's page -->
+                  <j:forEach var="problem" items="${activity.problems}">
+                    <div class="cloud-stats-attempt__problem ${problem.colorClass}" tooltip="${problem.title}">${problem.title}</div>
+                  </j:forEach>
+                </div>
+              </div>
+              <!-- a chevron to show that the row opens a page -->
+              <div class="jenkins-item-list__item__actions cloud-stats-attempt__chevron">
+                <l:icon src="symbol-chevron-forward"/>
+              </div>
+            </div>
+          </j:forEach>
+        </div>
+        <j:if test="${showFilters}">
+          <l:notice title="No attempts match" icon="symbol-cloud" clazz="cloud-stats-attempts__none"/>
+        </j:if>
+      </div>
+    </j:otherwise>
+  </j:choose>
+</j:jelly>
