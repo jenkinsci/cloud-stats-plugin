@@ -29,8 +29,13 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Functions;
 import hudson.model.Action;
+import hudson.model.TaskListener;
+import hudson.util.StreamTaskListener;
+import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.OutputStream;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.NoSuchFileException;
 import org.jenkinsci.plugins.cloudstats.ProvisioningActivity.Status;
 import org.kohsuke.stapler.export.Exported;
@@ -174,6 +179,104 @@ public class PhaseExecutionAttachment implements Action, Serializable {
         @Override
         public @NonNull String getUrlName() {
             return "exception";
+        }
+    }
+
+    /**
+     * Free-form log of what a cloud plugin did during a phase, for example the steps of preparing
+     * and launching an agent.
+     *
+     * <p>Attach it with {@link CloudStatistics#attach} and write to {@link #getListener()}. Only
+     * the last 64K characters (see {@link #MAX_CHARS_PROPERTY}) are kept so the stored statistics
+     * stay small. The text is saved with the next save of the statistics, which happens on every phase change.
+     *
+     * @since TODO
+     */
+    @ExportedBean
+    public static final class LogAttachment extends PhaseExecutionAttachment {
+
+        private static final long serialVersionUID = 1L;
+
+        /** System property holding the number of trailing characters kept per log. */
+        static final String MAX_CHARS_PROPERTY = LogAttachment.class.getName() + ".maxChars";
+
+        static int maxChars() {
+            return Math.max(Integer.getInteger(MAX_CHARS_PROPERTY, 64 * 1024), 0);
+        }
+
+        private volatile @NonNull String text = "";
+        private volatile boolean truncated;
+
+        @SuppressFBWarnings(value = "SE_TRANSIENT_FIELD_NOT_RESTORED", justification = "created lazily")
+        private transient TaskListener listener;
+
+        public LogAttachment(@NonNull String title) {
+            this(ProvisioningActivity.Status.OK, title);
+        }
+
+        public LogAttachment(@NonNull ProvisioningActivity.Status status, @NonNull String title) {
+            super(status, title);
+        }
+
+        /** Listener whose output ends up in this attachment. */
+        public synchronized @NonNull TaskListener getListener() {
+            if (listener == null) {
+                listener = new StreamTaskListener(new LineOutputStream(), StandardCharsets.UTF_8);
+            }
+            return listener;
+        }
+
+        /** Append text directly, for callers that don't need a {@link TaskListener}. */
+        public synchronized void append(@NonNull String chunk) {
+            String combined = text + chunk;
+            int max = maxChars();
+            if (combined.length() > max) {
+                combined = combined.substring(combined.length() - max);
+                truncated = true;
+            }
+            text = combined;
+        }
+
+        /** Logged text, prefixed with a note when earlier output was dropped. */
+        @Exported
+        public @NonNull String getText() {
+            return truncated ? "[earlier output was dropped]\n" + text : text;
+        }
+
+        @Override
+        public String toString() {
+            return "Log attachment: " + getTitle();
+        }
+
+        @Override
+        public @NonNull String getUrlName() {
+            return "log";
+        }
+
+        /** Collects bytes until a line ends, so multi-byte characters are never split. */
+        private final class LineOutputStream extends OutputStream {
+            private final ByteArrayOutputStream pending = new ByteArrayOutputStream();
+
+            @Override
+            public synchronized void write(int b) {
+                pending.write(b);
+                if (b == '\n') {
+                    flush();
+                }
+            }
+
+            @Override
+            public synchronized void flush() {
+                if (pending.size() > 0) {
+                    append(pending.toString(StandardCharsets.UTF_8));
+                    pending.reset();
+                }
+            }
+
+            @Override
+            public void close() {
+                flush();
+            }
         }
     }
 }
