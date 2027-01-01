@@ -1,0 +1,37 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:cs="/lib/cloudstats">
+  <!-- the statistics of the cloud, or with ?template= of only that template -->
+  <j:set var="view" value="${it.view}"/>
+  <j:set var="activities" value="${view.activities}"/>
+  <j:set var="templates" value="${view.templates}"/>
+  <!-- no title: the tab, a URL of its own, is in the breadcrumbs already -->
+  <l:cloud-subpage cloud="${it.cloud}">
+    <l:app-bar title="${view.title}" headingLevel="h2">
+      <j:if test="${view.template != null}">
+        <a class="jenkins-button" href=".">
+          <l:icon src="symbol-close"/>
+          All templates
+        </a>
+      </j:if>
+    </l:app-bar>
+
+    <cs:summary activities="${activities}" health="${view.health}" query="${view.query}"/>
+
+    <!-- the templates, unless the cloud reports none; each shows only its own statistics -->
+    <j:if test="${!templates.isEmpty()}">
+      <section class="jenkins-section">
+        <h2 class="jenkins-section__title">Templates</h2>
+        <div class="jenkins-item-list">
+          <j:forEach var="row" items="${templates}">
+            <cs:health row="${row}"/>
+          </j:forEach>
+        </div>
+      </section>
+    </j:if>
+
+    <section class="jenkins-section" id="cloud-stats-attempts">
+      <h2 class="jenkins-section__title">Provisioning attempts</h2>
+      <cs:attempts activities="${activities}" base="${it.base}" showCloud="${false}" query="${view.query}"/>
+    </section>
+  </l:cloud-subpage>
+</j:jelly>

@@ -1,0 +1,14 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:cs="/lib/cloudstats">
+  <!-- the numbers, and the most recent few problems: the tab has the rest -->
+  <j:set var="tab" value="${rootURL}/${it.base}"/>
+  <j:set var="activities" value="${it.activities}"/>
+  <j:set var="problems" value="${activities.newestProblems(5)}"/>
+  <l:card title="${it.displayName}" expandable="${tab}">
+    <cs:summary activities="${activities}" health="${it.health}" href="${tab}"/>
+    <j:if test="${!problems.isEmpty()}">
+      <h3 class="jenkins-section__title">Recent problems</h3>
+      <cs:attempts activities="${problems}" base="${it.base}" showCloud="${false}" filters="${false}"/>
+    </j:if>
+  </l:card>
+</j:jelly>

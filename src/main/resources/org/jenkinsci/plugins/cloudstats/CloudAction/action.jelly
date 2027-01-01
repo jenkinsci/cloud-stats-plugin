@@ -1,0 +1,5 @@
+<?jelly escape-by-default='true'?>
+<!-- Tabs render nothing in side panels, but a cloud with a side panel of its own keeps it, and links here -->
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+  <l:task icon="${action.iconFileName}" title="${action.displayName}" href="${h.getActionUrl(it.url, action)}"/>
+</j:jelly>

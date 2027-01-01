@@ -31,6 +31,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,11 @@ import java.util.Map;
  */
 public final class ActivityIndex {
     public static final List<ProvisioningActivity> EMPTY = Collections.emptyList();
+
+    /** Clouds or templates, the least healthy first, by their recent attempts. */
+    /*package*/ static final Comparator<Map.Entry<String, Health>> WORST_FIRST =
+            Map.Entry.comparingByValue(Comparator.comparing(Health::getCurrent));
+
     private final @NonNull Map<String, Collection<ProvisioningActivity>> byCloud;
     private final @NonNull Map<String, Map<String, Collection<ProvisioningActivity>>> byTemplate;
 
@@ -144,6 +150,20 @@ public final class ActivityIndex {
 
     public @NonNull Health templateHealth(@NonNull String cloud, @Nullable String template) {
         return new Health(filterForHealth(forTemplate(cloud, template)));
+    }
+
+    /** The health of all the clouds together, from the attempts that are operating or completed. */
+    public @NonNull Health health() {
+        List<ProvisioningActivity> all = new ArrayList<>();
+        byCloud.values().forEach(all::addAll);
+        return new Health(filterForHealth(all));
+    }
+
+    /** The health of each cloud, the least healthy first. */
+    public @NonNull List<Map.Entry<String, Health>> cloudsWorstFirst() {
+        List<Map.Entry<String, Health>> clouds = new ArrayList<>(healthByCloud().entrySet());
+        clouds.sort(WORST_FIRST);
+        return clouds;
     }
 
     private Collection<ProvisioningActivity> filterForHealth(Collection<ProvisioningActivity> as) {

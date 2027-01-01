@@ -58,14 +58,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.concurrent.GuardedBy;
 import jenkins.model.Jenkins;
 import jenkins.model.NodeListener;
 import jenkins.util.Timer;
+import net.jcip.annotations.GuardedBy;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.DoNotUse;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
+import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerProxy;
+import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.export.Exported;
 import org.kohsuke.stapler.export.ExportedBean;
 
@@ -202,7 +204,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
 
     @Override
     public String getDescription() {
-        return "Report of current and past provisioning activities";
+        return "Report of current and past provisioning activities.";
     }
 
     /**
@@ -290,6 +292,32 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
         return new ActivityIndex(getActivities());
     }
 
+    /** All the attempts, as the page lists and counts them. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull ActivityList getActivityList() {
+        return new ActivityList(getActivities());
+    }
+
+    /** The health of all the clouds together. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull Health getHealth() {
+        return getIndex().health();
+    }
+
+    /** The clouds, each opening its own statistics while it exists. */
+    @Restricted(NoExternalUse.class) // view only
+    public @NonNull List<HealthRow> getCloudRows() {
+        List<HealthRow> rows = new ArrayList<>();
+        StaplerRequest2 request = Stapler.getCurrentRequest2();
+        String root = request == null ? "" : request.getContextPath();
+        for (Map.Entry<String, Health> e : getIndex().cloudsWorstFirst()) {
+            String url = CloudAction.urlOf(e.getKey());
+            String href = url == null ? null : root + "/" + url;
+            rows.add(new HealthRow(e.getKey(), e.getValue(), href, false));
+        }
+        return rows;
+    }
+
     @Restricted(NoExternalUse.class) // view only
     public ProvisioningActivity getActivity(@NonNull String hashString) {
         int hash;
@@ -322,7 +350,7 @@ public class CloudStatistics extends ManagementLink implements Saveable, Stapler
             return null;
         }
 
-        StringBuilder url = new StringBuilder("/cloud-stats/");
+        StringBuilder url = new StringBuilder("/manage/").append(getUrlName()).append('/');
         url.append("activity/").append(activity.getId().getFingerprint()).append('/');
         url.append("phase/").append(phaseExecution.getPhase().toString()).append('/');
         url.append(phaseExecution.getUrlName(attachment)).append('/');

@@ -29,6 +29,7 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -239,9 +240,9 @@ class CloudStatisticsTest {
         Node slave = TrackedAgent.create(warnId, j);
         ProvisioningActivity a = provisioningListener.onComplete(warnId, slave);
         final String WARNING_MESSAGE = "There is something attention worthy. There is something attention worthy.";
-        a.attach(LAUNCHING, new PhaseExecutionAttachment(WARN, WARNING_MESSAGE));
-
+        // The launching phase starts when the agent launches, so wait for that before attaching to it
         slave.toComputer().waitUntilOnline();
+        a.attach(LAUNCHING, new PhaseExecutionAttachment(WARN, WARNING_MESSAGE));
 
         Id okId = new Id("MyCloud", "working-template", "future-agent");
         provisioningListener.onStarted(okId);
@@ -270,7 +271,12 @@ class CloudStatisticsTest {
         JenkinsRule.WebClient wc = j.createWebClient();
         j.jenkins.setAuthorizationStrategy(AuthorizationStrategy.UNSECURED);
 
-        Page page = wc.goTo("cloud-stats")
+        // the attempt's page, and from there its stack trace
+        HtmlPage activityPage = wc.goTo("cloud-stats")
+                .getAnchorByHref("/jenkins/manage/cloud-stats/activity/"
+                        + failedToProvision.getId().getFingerprint() + "/")
+                .click();
+        Page page = activityPage
                 .getAnchorByHref("/jenkins" + cs.getUrl(failedToProvision, failedProvisioning, exception))
                 .click();
         assertThat(page.getWebResponse().getContentAsString(), containsString(EXCEPTION_MESSAGE));
@@ -312,6 +318,20 @@ class CloudStatisticsTest {
                 0);
 
         // j.interactiveBreak();
+
+        // a template's statistics keep the template in the links of the filters and of the numbers
+        HtmlPage templateStats = wc.goTo("manage/cloud/MyCloud/cloud-stats/?template=broken-template");
+        assertNotNull(
+                templateStats.querySelector("a.jenkins-tabs__tab[href='?template=broken-template&attempts=failed']"));
+        assertNotNull(templateStats.querySelector(
+                "a.cloud-stats-summary__stat[href='?template=broken-template&attempts=failed#cloud-stats-attempts']"));
+        assertEquals(
+                "true",
+                templateStats
+                        .querySelector("a[data-filter='all']")
+                        .getAttributes()
+                        .getNamedItem("aria-current")
+                        .getNodeValue());
 
         assertNotNull(wc.goTo("").getAnchorByText("MyCloud"));
         j.jenkins.clouds.replace(new TestCloud("new")); // Remove used clouds
@@ -415,14 +435,15 @@ class CloudStatisticsTest {
         cs.attach(pa, COMPLETED, new ExceptionAttachment(OK, new Error("OKmsg1")));
         cs.attach(pa, COMPLETED, new ExceptionAttachment(OK, new Error("OKmsg2")));
 
-        // All 6 attachments can be navigated to
+        // All 6 attachments can be navigated to from the activity's page
         JenkinsRule.WebClient wc = j.createWebClient();
-        HtmlPage csp = wc.goTo("cloud-stats");
+        String activityPage = "cloud-stats/activity/" + pa.getId().getFingerprint() + "/";
+        HtmlPage csp = wc.goTo(activityPage);
         ArrayList<HtmlAnchor> attachments = new ArrayList<>();
         String numberedUrl = "WILL_BE_OVERRIDEN";
         for (HtmlAnchor anchor : csp.getAnchors()) {
             String href = anchor.getHrefAttribute();
-            if (href.contains(Integer.toString(pa.getId().getFingerprint()))) {
+            if (href.contains(pa.getId().getFingerprint() + "/phase/")) {
                 attachments.add(anchor);
                 if (href.contains(":1/")) {
                     numberedUrl = href;
@@ -431,7 +452,7 @@ class CloudStatisticsTest {
         }
         assertThat(attachments.size(), equalTo(6));
         for (HtmlAnchor attachment : attachments) {
-            wc.goTo("cloud-stats");
+            wc.goTo(activityPage);
             Page attPage = attachment.click();
             assertThat(attPage.getWebResponse().getContentAsString(), containsString("java.lang.Error"));
         }
@@ -450,7 +471,26 @@ class CloudStatisticsTest {
                         .getWebResponse()
                         .getStatusCode());
 
+        // the phase, a breadcrumb on its attachments' pages, leads to its activity's page
+        wc.getOptions().setThrowExceptionOnFailingStatusCode(true);
+        HtmlPage phasePage = wc.goTo(activityPage + "phase/PROVISIONING/");
+        assertThat(phasePage.getUrl().toString(), endsWith(activityPage + "#provisioning"));
+
         assertEquals(cs.getRetainedActivities(), cs.getNotCompletedActivities());
+    }
+
+    @Test
+    void cloudTabServesOnlyItsOwnActivities() {
+        TestCloud one = new TestCloud("one");
+        j.jenkins.clouds.add(one);
+        ProvisioningListener provisioningListener = ProvisioningListener.get();
+        ProvisioningActivity mine = provisioningListener.onStarted(new Id("one", "template"));
+        ProvisioningActivity theirs = provisioningListener.onStarted(new Id("two", "template"));
+
+        CloudAction action = new CloudAction(one);
+        assertSame(mine, action.getActivity(Integer.toString(mine.getId().getFingerprint())));
+        assertNull(action.getActivity(Integer.toString(theirs.getId().getFingerprint())));
+        assertNull(action.getActivity("not a fingerprint"));
     }
 
     @Test
@@ -459,6 +499,7 @@ class CloudStatisticsTest {
         CloudStatistics cs = CloudStatistics.get();
         ProvisioningListener provisioningListener = ProvisioningListener.get();
 
+        j.jenkins.clouds.add(new TestCloud("cloud"));
         Id pid = new Id("cloud", "template");
         ProvisioningActivity pa = provisioningListener.onStarted(pid);
         cs.attach(pa, PROVISIONING, new ExceptionAttachment(WARN, new Error("WARNmsg")));
@@ -476,12 +517,73 @@ class CloudStatisticsTest {
         String url = cs.getUrl(pa, phaseExecution, phaseExecution.getAttachment("exception"))
                 .substring(1);
 
-        JenkinsRule.WebClient adminWc = j.createWebClient().login("boss", "boss");
-        adminWc.goTo(url);
+        String tab = "manage/cloud/cloud/cloud-stats/";
+        String activity = tab + "activity/" + pid.getFingerprint() + "/";
+        List<String> urls = List.of(
+                url,
+                tab,
+                activity,
+                activity + "phase/PROVISIONING/" + phaseExecution.getUrlName(phaseExecution.getAttachment("exception"))
+                        + "/");
 
+        JenkinsRule.WebClient adminWc = j.createWebClient().login("boss", "boss");
         JenkinsRule.WebClient userWc = j.createWebClient().login("user", "user");
         userWc.setThrowExceptionOnFailingStatusCode(false);
-        assertEquals(403, userWc.goTo(url).getWebResponse().getStatusCode());
+        for (String u : urls) {
+            adminWc.goTo(u);
+            assertEquals(403, userWc.goTo(u).getWebResponse().getStatusCode(), u);
+        }
+    }
+
+    @Test
+    void namesAndMessagesAreEscaped() throws Exception {
+        String cloudName = "<i>cloud\"</i>";
+        String templateName = "<script>alert(\"template\")</script>";
+        String message = "<img src=x onerror=\"alert(1)\">";
+        TestCloud cloud = new TestCloud(cloudName);
+        j.jenkins.clouds.add(cloud);
+        CloudStatistics cs = CloudStatistics.get();
+        ProvisioningActivity pa = ProvisioningListener.get().onStarted(new Id(cloudName, templateName));
+        cs.attach(pa, PROVISIONING, new PhaseExecutionAttachment(WARN, message));
+        cs.attach(pa, PROVISIONING, new ExceptionAttachment(FAIL, new Error(message)));
+        ProvisioningListener.get().onStarted(new Id(cloudName, "other"));
+
+        JenkinsRule.WebClient wc = j.createWebClient();
+        String tab = CloudAction.urlOf(cloud);
+        String activity = tab + "activity/" + pa.getId().getFingerprint() + "/";
+        PhaseExecution phase = pa.getPhaseExecution(PROVISIONING);
+        String exception = activity + "phase/PROVISIONING/"
+                + phase.getUrlName(
+                        phase.getAttachments(ExceptionAttachment.class).get(0)) + "/";
+        for (String page : List.of("", "cloud-stats/", tab, activity, exception)) {
+            String content = wc.goTo(page).getWebResponse().getContentAsString();
+            for (String raw : List.of(cloudName, templateName, message)) {
+                assertThat(page, content, not(containsString(raw)));
+            }
+        }
+        String tabContent = wc.goTo(tab).getWebResponse().getContentAsString();
+        assertThat(tabContent, containsString("&lt;script"));
+        assertThat(tabContent, containsString("&lt;img src=x"));
+    }
+
+    @Test
+    void attemptsWithoutTemplateAreARowThatOpensNothing() {
+        TestCloud cloud = new TestCloud("mixed");
+        j.jenkins.clouds.add(cloud);
+        ProvisioningListener.get().onStarted(new Id("mixed", null));
+        ProvisioningListener.get().onStarted(new Id("mixed", "named"));
+
+        List<HealthRow> rows = new CloudAction(cloud).getView().getTemplates();
+        assertEquals(2, rows.size());
+        for (HealthRow row : rows) {
+            assertFalse(row.isSelected(), row.getName());
+            if ("named".equals(row.getName())) {
+                assertEquals("?template=named", row.getHref());
+            } else {
+                assertEquals("No template", row.getName());
+                assertNull(row.getHref());
+            }
+        }
     }
 
     @Test

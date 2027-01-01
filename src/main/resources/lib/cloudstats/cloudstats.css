@@ -1,0 +1,229 @@
+.cloud-stats-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--section-padding);
+  margin-bottom: var(--section-padding);
+}
+
+.cloud-stats-summary__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: var(--font-bold-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+a.cloud-stats-summary__stat {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.cloud-stats-summary__stat:hover {
+  text-decoration: underline;
+}
+
+a.cloud-stats-summary__stat.jenkins-\!-error-color {
+  color: var(--error-color);
+}
+
+.cloud-stats-summary__stat svg,
+.cloud-stats-summary__stat img {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cloud-stats-summary__total {
+  color: var(--text-color-secondary);
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.cloud-stats-attempts__filters {
+  margin-bottom: var(--section-padding);
+}
+
+.cloud-stats-attempt[hidden] {
+  display: none;
+}
+
+.cloud-stats-attempt__icon {
+  display: flex;
+  align-self: start;
+  padding-top: 0.125rem;
+}
+
+.cloud-stats-attempt__icon svg,
+.cloud-stats-attempt__icon img {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.cloud-stats-attempt .jenkins-details__item {
+  min-height: 0;
+}
+
+.cloud-stats-attempt__problem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+}
+
+.cloud-stats-attempt__attachment {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cloud-stats-attempt__chevron {
+  color: var(--text-color-secondary);
+}
+
+.cloud-stats-attempt__chevron svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cloud-stats-attempt__link:hover {
+  text-decoration: underline;
+}
+
+/* A problem that opens to its stack trace */
+.cloud-stats-trace {
+  min-width: 0;
+}
+
+/* What a <details> holds inherits from a wrapper of the browser's, not from the <details>, so it misses the
+   border-box sizing that Jenkins has everything inherit: its buttons would grow by their padding */
+.cloud-stats-trace > * {
+  box-sizing: border-box;
+}
+
+.cloud-stats-trace__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: -1.375rem;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.cloud-stats-trace__summary::-webkit-details-marker {
+  display: none;
+}
+
+.cloud-stats-trace__summary:hover .cloud-stats-trace__message {
+  text-decoration: underline;
+}
+
+.cloud-stats-trace__chevron {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--standard-transition);
+}
+
+.cloud-stats-trace[open] .cloud-stats-trace__chevron {
+  transform: rotate(90deg);
+}
+
+.cloud-stats-trace__message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloud-stats-trace .cloud-stats-code {
+  margin-top: 0.5rem;
+}
+
+.cloud-stats-trace .cloud-stats-exception {
+  max-height: 24rem;
+}
+
+/* Code with a button to copy it, in a column of its own so that the code never runs beneath it */
+.cloud-stats-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border: var(--jenkins-border);
+  border-radius: var(--form-input-border-radius);
+  background: var(--button-background);
+}
+
+.cloud-stats-code__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jenkins-border-width);
+  padding: 0.75rem;
+}
+
+.cloud-stats-code__controls [data-message-insecure] {
+  display: contents;
+}
+
+.cloud-stats-code__controls .jenkins-button {
+  aspect-ratio: 1;
+  padding-inline: 0;
+}
+
+.cloud-stats-code__controls .jenkins-button:not(:hover, :active, :focus-visible) {
+  --text-color: var(--text-color-secondary);
+}
+
+.cloud-stats-chip {
+  font-size: var(--font-size-xs);
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.cloud-stats-attempts__none {
+  display: none;
+}
+
+.cloud-stats-attempts--empty .cloud-stats-attempts__none {
+  display: flex;
+}
+
+.cloud-stats-attempts--empty .jenkins-item-list {
+  display: none;
+}
+
+.cloud-stats-exception {
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  border: none;
+  background: transparent;
+  font-size: var(--font-size-xs);
+  white-space: pre;
+}
+
+.cloud-stats-attempt__attachment .cloud-stats-attempt__problem {
+  min-width: 0;
+}
+
+/* The name of a row that is no link: as bold as core's label, without the layer that makes a whole row a link */
+.cloud-stats-label {
+  font-weight: var(--font-bold-weight);
+  min-height: 1.375rem;
+}
+
+/* Keep a row as wide as the list, so that a long line, such as of a stack trace, scrolls rather than widening it */
+.cloud-stats-attempt {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.cloud-stats-attempt .jenkins-item-list__item__details {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* the template whose statistics the cloud's tab shows */
+.cloud-stats-health--selected {
+  background: var(--item-background--hover);
+}
